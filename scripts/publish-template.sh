@@ -46,3 +46,12 @@ git commit -q --allow-empty -m "$MSG"
 [ -n "$RELEASE" ] && git tag "v$VERSION"
 git push -q origin HEAD:main --tags
 echo "Published $MSG to https://github.com/$TEMPLATE_REPO"
+# a release: GitHub builds the TV app for it (.github/workflows/release.yml). The tag push should
+# start that, but doesn't always, so start it by hand if nothing has started after half a minute.
+if [ -n "$RELEASE" ] && [ -f .github/workflows/release.yml ]; then
+  sleep 30
+  if [ "$(gh run list --repo "$TEMPLATE_REPO" --workflow release.yml --limit 5 --json headBranch -q "[.[] | select(.headBranch == \"v$VERSION\")] | length")" = 0 ]; then
+    gh workflow run release.yml --repo "$TEMPLATE_REPO" --ref main -f tag="v$VERSION"
+  fi
+  echo "GitHub is building the TV app: https://github.com/$TEMPLATE_REPO/actions"
+fi
