@@ -32,12 +32,17 @@ rm -rf "$WORK/repo/.claude"
 
 cd "$WORK/repo"
 git add -A
-if git diff --cached --quiet; then
+if [ -n "$RELEASE" ] && git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+  echo "v$VERSION is already in the template."
+  exit 0
+fi
+if git diff --cached --quiet && [ -z "$RELEASE" ]; then
   echo "Template already matches $REF."
   exit 0
 fi
 if [ -n "$RELEASE" ]; then MSG="TV Home $VERSION"; else MSG="TV Home $VERSION (work in progress, $SHA)"; fi
-git commit -q -m "$MSG"
+# a release always gets its own commit and tag, even when the files were already published
+git commit -q --allow-empty -m "$MSG"
 [ -n "$RELEASE" ] && git tag "v$VERSION"
 git push -q origin HEAD:main --tags
 echo "Published $MSG to https://github.com/$TEMPLATE_REPO"
