@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { House } from '../components/House';
+import { PhotoBackdrop } from '../components/PhotoBackdrop';
 import { WeatherIcon } from '../components/WeatherIcon';
 import { resolveApps } from '../data/apps';
 import { sampleCards, sceneBackground, tvCards, type RecCard } from '../data/recommendations';
 import { useWeather } from '../data/weather';
+import { useBackdrop } from '../hooks/useBackdrop';
 import { formatDay, useNow } from '../hooks/useNow';
 import { isNativeTv, useInstalledApps, useTvRecommendations } from '../native/tvApps';
 import type { Prefs } from '../state/prefs';
@@ -90,14 +92,28 @@ export function Screensaver({ prefs }: { prefs: Prefs }) {
   const { style, showTime } = prefs.saver;
   const spot = SPOTS[useTick(MOVE_EVERY) % SPOTS.length];
   const wx = useWeather(prefs.weather.place, prefs.weather.unit);
+  const { photos, wallpaper, onPhoto, reel } = useBackdrop(prefs.house);
   return (
     <div className={`saver saver-${style}`} role="dialog" aria-label="Screensaver">
-      {style === 'house' && (
-        <div className="saver-house">
-          <House view={prefs.house.view} fade={false} kind={wx?.kind} sky={prefs.house.sky} />
-        </div>
-      )}
-      {style === 'photos' && <Slideshow prefs={prefs} />}
+      {/* 'house' is whatever Home shows (Settings › Appearance): the house, Photo reel or Wallpaper */}
+      {style === 'house' &&
+        (onPhoto ? (
+          <div className="saver-house saver-pics">
+            <PhotoBackdrop photos={photos} wallpaper={wallpaper} seconds={prefs.house.reelSeconds} />
+          </div>
+        ) : (
+          <div className="saver-house">
+            <House view={prefs.house.view} fade={false} kind={wx?.kind} sky={prefs.house.sky} />
+          </div>
+        ))}
+      {style === 'photos' &&
+        (reel.length ? (
+          <div className="saver-house saver-pics">
+            <PhotoBackdrop photos={reel} seconds={prefs.house.reelSeconds} />
+          </div>
+        ) : (
+          <Slideshow prefs={prefs} />
+        ))}
       {style === 'clock' ? (
         <div className="saver-spot" style={spot}>
           <TimeBlock prefs={prefs} big />

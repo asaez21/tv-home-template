@@ -14,7 +14,7 @@ interface Props {
 }
 
 const TOGGLES: { key: string; name: string; hint: string }[] = [
-  { key: 'screensaver', name: 'Screensaver', hint: 'House at night after 10 min idle' }
+  { key: 'screensaver', name: 'Screensaver', hint: 'Home screen picture after 10 min idle' }
 ];
 
 const LINKS: { name: string; hint: string; icon: IconName; category: number; page: PageId }[] = [

@@ -9,9 +9,10 @@ import { moveApp, resolveApps, type ResolvedApp } from '../data/apps';
 import { AppMenu } from './AppMenu';
 import { sampleCards, sceneBackground, tvCards, type RecCard } from '../data/recommendations';
 import { useWeather } from '../data/weather';
+import { useBackdrop } from '../hooks/useBackdrop';
 import { formatClock, formatDay, greeting, useNow } from '../hooks/useNow';
 import { focusEl, focusFirst } from '../nav/remote';
-import { isNativeTv, launchApp, openRecommendation, useHomeHelperOff, useInstalledApps, usePhotos, useTvInputs, useTvRecommendations } from '../native/tvApps';
+import { isNativeTv, launchApp, openRecommendation, useHomeHelperOff, useInstalledApps, useTvInputs, useTvRecommendations } from '../native/tvApps';
 import type { Prefs, Update } from '../state/prefs';
 import type { PageId } from './settings/types';
 import './home.css';
@@ -46,11 +47,7 @@ export function Home({ prefs, update, onOpenQuick, onOpenSearch, onOpenInputs, o
   const showGreeting = !!prefs.toggles.showGreeting;
   const helperOff = useHomeHelperOff(prefs.toggles.homeButton !== false);
   // Photo reel / Wallpaper (Settings › Appearance), when there are photos for it; else the house
-  const { reel, wallpapers } = usePhotos();
-  const bd = prefs.house.backdrop;
-  const photos = bd === 'wallpaper' ? wallpapers : reel;
-  const wallpaper = bd === 'wallpaper' ? (photos.some((p) => p.name === prefs.house.wallpaper) ? prefs.house.wallpaper : photos[0]?.name) : undefined;
-  const onPhoto = bd !== 'house' && photos.length > 0;
+  const { photos, wallpaper, onPhoto } = useBackdrop(prefs.house);
   const installed = useInstalledApps();
   // On the TV, wait for the real apps instead of flashing the stand-in tiles first.
   const tvInputs = useTvInputs();

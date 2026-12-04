@@ -3,6 +3,12 @@
 Every release on `main`, newest first. Version numbers: bug fix = last number,
 new feature = middle number, big change = first number (see README › Versions).
 
+## Next (on dev)
+
+- The screensaver's "Home screen picture" (was "House at night") shows what Settings › Appearance
+  has picked: the house, the Photo reel or the Wallpaper. "Family photos" shows your Photo reel
+  when it has photos.
+
 ## 1.0.0 — 2026-12-03
 
 The first numbered release. Runs on Fire TV / Android TV (tested on a Fire TV Stick).

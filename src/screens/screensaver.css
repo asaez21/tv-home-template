@@ -25,6 +25,13 @@
   /* the model sits top-right on Home; bring it toward the middle */
   transform: translate(-12%, 14%) scale(1.08);
 }
+/* Photo reel / Wallpaper: not as dark as the house, people stay recognisable */
+.saver-house.saver-pics {
+  filter: brightness(0.8) saturate(0.9);
+}
+.saver-house.saver-pics::after {
+  background: radial-gradient(130% 100% at 60% 40%, rgba(5, 7, 11, 0) 30%, rgba(5, 7, 11, 0.6) 85%);
+}
 .saver-house::after {
   content: '';
   position: absolute;

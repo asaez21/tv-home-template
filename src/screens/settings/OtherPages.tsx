@@ -64,7 +64,7 @@ export function PopupsPage({ prefs, update }: PageProps) {
 }
 
 const SAVERS: { value: SaverStyle; label: string }[] = [
-  { value: 'house', label: 'House at night' },
+  { value: 'house', label: 'Home screen picture' },
   { value: 'photos', label: 'Family photos' },
   { value: 'clock', label: 'Clock only' }
 ];
@@ -76,7 +76,7 @@ const WAITS = [
 ];
 
 function SaverPreview({ style }: { style: SaverStyle }) {
-  if (style === 'photos') return <span className="saver-prev photos"><span>Posters from your apps until you add photos from your phone</span></span>;
+  if (style === 'photos') return <span className="saver-prev photos"><span>Your Photo reel, or posters from your apps until you add photos</span></span>;
   if (style === 'clock') return <span className="saver-prev clock"><span>8:42</span></span>;
   return (
     <span className="saver-prev house">
