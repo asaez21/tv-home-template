@@ -33,7 +33,12 @@ NO_LAUNCH=1 sh scripts/firetv.sh
 
 echo "Putting the settings and photos back"
 "$ADB" shell am force-stop $APP
-"$ADB" exec-in run-as $APP tar xf - < "$BACKUP/app.tar"
+# unpacked on the TV itself (piping into run-as from this computer quietly does nothing);
+# -o: the files take the new app's owner
+"$ADB" push "$BACKUP/app.tar" /data/local/tmp/tvhome-app.tar >/dev/null
+"$ADB" shell "cat /data/local/tmp/tvhome-app.tar | run-as $APP sh -c 'rm -rf app_webview shared_prefs && tar xof -'"
+"$ADB" shell rm -f /data/local/tmp/tvhome-app.tar
+"$ADB" shell run-as $APP ls app_webview >/dev/null 2>&1 || { echo "Couldn't put the settings back; they're saved in $BACKUP/app.tar"; exit 1; }
 "$ADB" shell "mkdir -p $FILES"
 for d in "$BACKUP"/files/*; do [ -e "$d" ] && "$ADB" push "$d" "$FILES/" >/dev/null; done
 # firetv.sh set up the Home button helper; force-stop turned it off, so set it up again
