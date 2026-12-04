@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-111">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-111">
   <img alt="Tested on Fire TV" src="https://img.shields.io/badge/tested%20on-Fire%20TV%20Stick-2f7d6d">
 </p>
 
@@ -97,9 +97,10 @@ computer: git never commits it.
 
 | Where | What |
 |---|---|
-| `personal/house/` | Your own house pictures, `home-sunny.webp`, `home-rain.webp`, `home-snow.webp`. Used instead of the sample when all three are there. |
+| `personal/house/` | Your own house pictures, `home-sunny.webp`, `home-rain.webp`, `home-snow.webp`. Used instead of the sample when all three are there; `scripts/firetv.sh` (or `scripts/house.sh`) copies them onto the TV, next to the app, so updates keep them. |
 | `personal/house-photos/`, `personal/prompts/` | Photos and a description of your house, used to make those pictures with AI ([how](prompts/README.md)). |
-| `.env.local` | Your TV's address, and an optional Gemini API key (see `.env.example`). |
+| `.env.local` | Your TV's address, an optional Gemini API key, and the update settings (see `.env.example`). |
+| `personal/tvhome-release.jks` | The key that signs your TV app, so your TVs accept updates only from you ([Updates](#updates)). Back it up. |
 | `photos/` | Photos put on the TV from a computer (`scripts/photos.sh`), if you'd rather not use your phone. |
 
 Click **Use this template** on GitHub to start your own copy.
@@ -117,9 +118,32 @@ first (`2.0.0`). Every release is tagged and listed in [`CHANGELOG.md`](CHANGELO
 - Bump with `npm version patch|minor|major --no-git-tag-version`, merge into `main`, tag
   `v1.1.0`, and add a `CHANGELOG.md` entry. A build from that tag shows plain `1.1.0`.
 - `sh scripts/publish-template.sh` copies `main` into the shareable template repo as one new
-  commit, with none of the private repo's history.
+  commit, with none of the private repo's history. For a release it also pushes the tag, and
+  GitHub builds the TV app for it there ([Updates](#updates)).
 
 </details>
+
+## Updates
+
+TVs update themselves from GitHub. Every release gets a ready-to-install TV app, built by GitHub
+([`release.yml`](.github/workflows/release.yml)) and attached to the release. TV Home looks for
+a newer one a minute after it starts and twice a day; when there is one, a dot appears on the
+Settings button and **Settings › About** shows **Update to …** with what's new. Press it, then
+**Install** on Android's screen. Settings, photos and your house pictures stay.
+
+The first time, Fire TV asks to allow TV Home to install apps: turn it on, press Back, and
+press **Update** again.
+
+**Setting it up for your copy** (once):
+
+```bash
+sh scripts/setup-updates.sh   # makes your signing key, gives it to GitHub, points your TV at your repo
+sh scripts/firetv.sh          # installs a build signed with that key
+```
+
+Your repo has to be public for TVs to download from it (`personal/` and `.env.local` are never
+in it). If the TV already has TV Home signed with another key, `sh scripts/switch-key.sh` moves
+it over once, keeping its settings and photos.
 
 ## How it's built
 

@@ -46,6 +46,9 @@ interface TvAppsPlugin {
   stopPhotoUpload(): Promise<void>;
   removePhoto(options: { kind: PhotoKind; name: string }): Promise<void>;
   addListener(event: 'photosChanged', fn: (e: { kind: PhotoKind }) => void): Promise<{ remove: () => Promise<void> }>;
+  addListener(event: 'updateProgress', fn: (e: { percent: number }) => void): Promise<{ remove: () => Promise<void> }>;
+  housePictures(): Promise<Partial<Record<'sunny' | 'rain' | 'snow', string>>>;
+  installUpdate(options: { url: string; size?: number }): Promise<{ needsPermission?: boolean }>;
 }
 
 /** Something to watch from the Inputs button: an HDMI port, or an app's live channels. */
@@ -70,7 +73,7 @@ export interface NetworkInfo {
 type NativePhoto = { name: string; bg: string; subject?: string };
 export type PhotoKind = 'reel' | 'wallpaper';
 
-const TvApps = registerPlugin<TvAppsPlugin>('TvApps');
+export const TvApps = registerPlugin<TvAppsPlugin>('TvApps');
 
 /** True inside the Android TV / Fire TV app; false in a normal browser. */
 export const isNativeTv = Capacitor.isNativePlatform();
@@ -380,4 +383,30 @@ export function stopPhotoUpload(): void {
 export async function removePhoto(kind: PhotoKind, name: string): Promise<void> {
   if (isNativeTv) await TvApps.removePhoto({ kind, name });
   window.dispatchEvent(new Event(PHOTOS_CHANGED));
+}
+
+/** Your own "My house" pictures on this TV (scripts/house.sh), by weather; null if not all three are there. */
+export type HousePictures = Record<'sunny' | 'rain' | 'snow', string>;
+let housePics: Promise<HousePictures | null> | null = null;
+let housePicsNow: HousePictures | null | undefined = isNativeTv ? undefined : null;
+function readHousePictures(): Promise<HousePictures | null> {
+  housePics ??= TvApps.housePictures()
+    .then((r) => (r.sunny && r.rain && r.snow ? { sunny: Capacitor.convertFileSrc(r.sunny), rain: Capacitor.convertFileSrc(r.rain), snow: Capacitor.convertFileSrc(r.snow) } : null))
+    .catch(() => null)
+    .then((p) => (housePicsNow = p));
+  return housePics;
+}
+
+/** undefined while the TV is still being asked (so the sample house never flashes first). */
+export function useHousePictures(): HousePictures | null | undefined {
+  const [pics, setPics] = useState(housePicsNow);
+  useEffect(() => {
+    if (pics !== undefined) return;
+    let alive = true;
+    readHousePictures().then((p) => alive && setPics(p));
+    return () => {
+      alive = false;
+    };
+  }, [pics]);
+  return pics;
 }

@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 
 // Development only: lets the browser preview read the free feeds the widgets use
 // (on the TV the app fetches them natively, see src/data/http.ts).
-const PROXY_HOSTS = ['news.google.com', 'feeds.bbci.co.uk', 'feeds.npr.org', 'site.api.espn.com', 'query1.finance.yahoo.com'];
+const PROXY_HOSTS = ['api.github.com', 'news.google.com', 'feeds.bbci.co.uk', 'feeds.npr.org', 'site.api.espn.com', 'query1.finance.yahoo.com'];
 
 function feedProxy(): Plugin {
   return {
@@ -90,6 +90,14 @@ function appVersion(): string {
   return sha ? `${VERSION}-dev+${sha}` : `${VERSION}-dev`;
 }
 
+// Where the TV looks for updates (Settings › About): the GitHub repo whose releases carry the TV
+// app. UPDATE_REPO=owner/name from the environment (GitHub's build sets it) or .env.local.
+function updateRepo(): string {
+  const local = fs.existsSync('.env.local') ? /^UPDATE_REPO=(.*)$/m.exec(fs.readFileSync('.env.local', 'utf8'))?.[1] : undefined;
+  const repo = (process.env.UPDATE_REPO ?? local ?? '').replace(/["\r]/g, '').trim();
+  return /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : '';
+}
+
 // "My house" pictures: your own from personal/house (never committed) when all three are there,
 // otherwise the made-up sample house that ships with the template.
 const HOUSE = ['home-sunny.webp', 'home-rain.webp', 'home-snow.webp'];
@@ -100,7 +108,7 @@ const houseDir = HOUSE.every((f) => fs.existsSync(path.resolve('personal/house',
 export default defineConfig({
   plugins: [react(), feedProxy(), devPhotos()],
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+  define: { __APP_VERSION__: JSON.stringify(appVersion()), __UPDATE_REPO__: JSON.stringify(updateRepo()) },
   resolve: { alias: { '@house': path.resolve(houseDir) } },
   server: { port: 5173, strictPort: true },
   build: { target: 'es2017' }

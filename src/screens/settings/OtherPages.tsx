@@ -1,5 +1,6 @@
 import { Icon } from '../../components/Icon';
 import { openTvSettings } from '../../native/tvApps';
+import { checkForUpdate, installUpdate, useUpdate, type UpdateState } from '../../native/update';
 import { formatMinutes, type Corner, type SaverStyle } from '../../state/prefs';
 import type { PageProps } from './types';
 import { Button, DetailHeader, InfoRow, Panel, Pills, Section, StepperRow, ToggleRow } from './ui';
@@ -132,6 +133,54 @@ export function ScreensaverPage({ prefs, update, toggle }: PageProps) {
   );
 }
 
+/** What the update button says and does, for each step (src/native/update.ts). */
+function updateLine(u: UpdateState): { hint: string; action?: string; run?: () => void; ready?: boolean } {
+  const build = __APP_VERSION__.includes('-dev') ? 'Test build, not a release yet' : 'Release build';
+  switch (u.step) {
+    case 'off':
+      return { hint: `${build}. Updates aren't set up for this copy (see README › Updates).` };
+    case 'idle':
+      return { hint: build, action: 'Check for updates', run: checkForUpdate };
+    case 'checking':
+      return { hint: 'Looking for a newer version…' };
+    case 'current':
+      return { hint: `${build}. You have the newest version.`, action: 'Check again', run: checkForUpdate };
+    case 'available':
+      return { hint: `Version ${u.update.version} is ready (${Math.round(u.update.size / 1e6)} MB). Your settings and photos stay.`, action: `Update to ${u.update.version}`, run: installUpdate, ready: true };
+    case 'downloading':
+      return { hint: `Downloading version ${u.update.version}… ${u.percent}%` };
+    case 'permission':
+      return { hint: 'Turn on "Allow" for TV Home on the screen that opened, press Back, then update again.', action: `Update to ${u.update.version}`, run: installUpdate, ready: true };
+    case 'error':
+      return { hint: u.message, action: 'Try again', run: u.update ? installUpdate : checkForUpdate };
+  }
+}
+
+function VersionPanel() {
+  const u = useUpdate();
+  const line = updateLine(u);
+  const notes = 'update' in u && u.update && u.step !== 'error' ? u.update.notes : '';
+  return (
+    <div className="d-panel" style={{ gap: 18, padding: '22px 28px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <span className={line.ready ? 'empty-icon' : 'empty-icon ok'}>
+          <Icon name={line.ready ? 'download' : 'check'} size={30} width={2.4} />
+        </span>
+        <span className="d-text" style={{ flex: 1 }}>
+          <span className="d-name">Version {__APP_VERSION__}</span>
+          <span className="d-hint">{line.hint}</span>
+        </span>
+        {line.action && (
+          <Button kind={line.ready ? 'solid' : 'soft'} onClick={line.run}>
+            {line.action}
+          </Button>
+        )}
+      </div>
+      {notes && <p className="d-note update-notes">{notes.replace(/^#+ .*$/gm, '').replace(/\*\*/g, '').trim()}</p>}
+    </div>
+  );
+}
+
 export function AboutPage({ open }: PageProps) {
   const stored: [string, string, boolean][] = [
     ['Your settings and layout', 'Widgets, clock, app order and house picture', true],
@@ -142,15 +191,7 @@ export function AboutPage({ open }: PageProps) {
   return (
     <div className="detail">
       <DetailHeader crumb="About" title="About" desc="What this TV keeps, and which version you're running." />
-      <div className="d-panel" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, padding: '22px 28px' }}>
-        <span className="empty-icon ok">
-          <Icon name="check" size={30} width={2.4} />
-        </span>
-        <span className="d-text" style={{ flex: 1 }}>
-          <span className="d-name">Version {__APP_VERSION__}</span>
-          <span className="d-hint">{__APP_VERSION__.includes('-dev') ? 'Test build, not a release yet' : 'Release build'}</span>
-        </span>
-      </div>
+      <VersionPanel />
       <Section label="Stored on this TV">
         <Panel>
           {stored.map(([name, why, yes]) => (

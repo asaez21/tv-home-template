@@ -458,6 +458,97 @@ public class TvAppsPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /**
+     * Your own "My house" pictures (files/house: home-sunny.webp, home-rain.webp, home-snow.webp),
+     * put on the stick by scripts/house.sh. They live outside the app, so an update downloaded
+     * from GitHub (which only carries the sample house) still shows your house.
+     */
+    @PluginMethod
+    public void housePictures(PluginCall call) {
+        JSObject result = new JSObject();
+        java.io.File dir = getContext().getExternalFilesDir("house");
+        for (String mood : new String[] { "sunny", "rain", "snow" }) {
+            java.io.File f = dir == null ? null : new java.io.File(dir, "home-" + mood + ".webp");
+            if (f != null && f.isFile()) result.put(mood, f.getAbsolutePath());
+        }
+        call.resolve(result);
+    }
+
+    // ---- Updates (Settings > About), see src/native/update.ts ----
+
+    /**
+     * Downloads a newer TV Home from its GitHub release and hands it to Android's installer, which
+     * asks "Install update?" on the TV. The first time, Android asks to allow TV Home to install
+     * apps: that opens the right settings page and resolves { needsPermission: true }.
+     */
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("No download address");
+            return;
+        }
+        android.content.Context ctx = getContext();
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
+            Intent allow = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName()));
+            allow.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                ctx.startActivity(allow);
+            } catch (Exception e) {
+                // some TVs have no such page; the installer then asks by itself
+            }
+            JSObject r = new JSObject();
+            r.put("needsPermission", true);
+            call.resolve(r);
+            return;
+        }
+        new Thread(() -> {
+            try {
+                java.io.File dir = new java.io.File(ctx.getCacheDir(), "update");
+                dir.mkdirs();
+                java.io.File apk = new java.io.File(dir, "tvhome.apk");
+                download(url, apk, call.getInt("size", 0));
+                Uri uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", apk);
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(uri, "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(install);
+                call.resolve(new JSObject());
+            } catch (Exception e) {
+                call.reject("Couldn't download the update", e);
+            }
+        }).start();
+    }
+
+    /** Follows GitHub's redirect to the file and saves it, telling the page how far along it is. */
+    private void download(String address, java.io.File to, int size) throws java.io.IOException {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("Accept", "application/octet-stream");
+        if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
+        long total = c.getContentLengthLong() > 0 ? c.getContentLengthLong() : size;
+        try (InputStream in = c.getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(to)) {
+            byte[] buf = new byte[64 * 1024];
+            long done = 0;
+            int lastPct = -1;
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n);
+                done += n;
+                int pct = total > 0 ? (int) (done * 100 / total) : -1;
+                if (pct != lastPct) {
+                    lastPct = pct;
+                    JSObject e = new JSObject();
+                    e.put("percent", pct);
+                    notifyListeners("updateProgress", e);
+                }
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
     // ---- Photos from a phone (Settings > Appearance > Add photos), see PhotoInbox ----
 
     private PhotoInbox inbox;

@@ -35,6 +35,7 @@ personal/
    (width on screen, left, top), then
    `python blender/finish.py blender/out/sunny-ai.png personal/house/home-sunny.webp --no-grade`.
 4. Repeat for `rain` and `snow` so the three line up.
+5. `sh scripts/house.sh` puts them on the TV (`scripts/firetv.sh` does it too).
 
 ## Photo reel photos
 

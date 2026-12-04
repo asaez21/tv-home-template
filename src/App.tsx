@@ -9,6 +9,7 @@ import { Search } from './screens/Search';
 import { Settings } from './screens/Settings';
 import type { Detail } from './screens/settings/types';
 import { keepScreenOn, setSaverShowing, setTakeOverHome } from './native/tvApps';
+import { useUpdateChecks } from './native/update';
 import { usePrefs } from './state/prefs';
 
 type Screen = 'home' | 'settings' | 'search';
@@ -83,6 +84,9 @@ export function App() {
     setCategory(0);
     goHome();
   }, [reset, goHome]);
+
+  // a newer TV Home on GitHub (Settings › About)
+  useUpdateChecks();
 
   // Fire TV: whether the remote's Home button opens this screen (Settings > Home screen).
   const homeButton = prefs.toggles.homeButton !== false;

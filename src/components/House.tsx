@@ -7,6 +7,7 @@ import houseMarkup from '../assets/house.html?raw';
 import overheadImg from '../assets/house-overhead.png';
 import topImg from '../assets/house-top.png';
 import type { WeatherKind } from '../data/weather';
+import { useHousePictures } from '../native/tvApps';
 import type { HouseSky, HouseView } from '../state/prefs';
 import { WeatherFx } from './WeatherFx';
 import './house.css';
@@ -32,7 +33,8 @@ const RENDERED_GLOW = '#FFC56B';
 /**
  * "My house": photoreal pictures of the owner's real house, one per kind of weather, made with
  * Google's image AI (Gemini) from photos of the house and placed for the screen with
- * blender/ai_realism.py --wide and blender/finish.py --wide.
+ * blender/ai_realism.py --wide and blender/finish.py --wide. The app ships with a sample house;
+ * yours go on the TV with scripts/house.sh (and are built in for the browser preview).
  */
 export type Mood = Exclude<HouseSky, 'auto'>;
 const MINE: Record<Mood, string> = { sunny: homeSunny, rain: homeRain, snow: homeSnow };
@@ -60,12 +62,14 @@ interface Props {
 }
 
 export function House({ glow = RENDERED_GLOW, spin = false, view = 'overhead', fade = true, inline = false, live = false, kind, sky = 'auto', fx = true }: Props) {
+  // your own pictures on the TV (scripts/house.sh) win over the ones built into the app
+  const onTv = useHousePictures();
   const cls = ['house', fade ? 'fade' : '', inline ? 'inline' : ''].filter(Boolean).join(' ');
   if (view === 'mine') {
     const mood = sky === 'auto' ? moodFor(kind) : sky;
     return (
       <figure className={`${cls} mine ${mood}`} role="img" aria-label="Your home">
-        <img className="house-img" src={MINE[mood]} alt="" decoding="async" />
+        {onTv !== undefined && <img className="house-img" src={(onTv ?? MINE)[mood]} alt="" decoding="async" />}
         {fx && mood !== 'sunny' && <WeatherFx kind={mood} heavy={kind === 'storm'} />}
       </figure>
     );

@@ -165,6 +165,20 @@
   cursor: pointer;
   transition: background 0.15s ease-out, color 0.15s ease-out;
 }
+.icon-btn {
+  position: relative;
+}
+/* a newer TV Home is ready (Settings › About) */
+.icon-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4c9bff;
+  box-shadow: 0 0 0 3px var(--bg);
+}
 .icon-btn:focus {
   background: var(--ink);
   border-color: var(--ink);

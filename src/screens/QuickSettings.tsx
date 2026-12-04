@@ -4,6 +4,7 @@ import { useNow, formatClock } from '../hooks/useNow';
 import { focusFirst } from '../nav/remote';
 import type { Prefs } from '../state/prefs';
 import type { PageId } from './settings/types';
+import { useUpdate } from '../native/update';
 import './quick.css';
 
 interface Props {
@@ -25,6 +26,7 @@ const LINKS: { name: string; hint: string; icon: IconName; category: number; pag
 export function QuickSettings({ prefs, onToggle, onToggleTheme, onAllSettings }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const { time, ampm } = formatClock(useNow());
+  const upd = useUpdate();
 
   useEffect(() => {
     if (ref.current) focusFirst(ref.current);
@@ -63,6 +65,16 @@ export function QuickSettings({ prefs, onToggle, onToggleTheme, onAllSettings }:
         <div className="quick-divider" />
 
         <div className="quick-list">
+          {(upd.step === 'available' || upd.step === 'permission') && (
+            <button className="quick-row link" type="button" data-nav onClick={() => onAllSettings(3, 'about')}>
+              <span className="quick-icon"><Icon name="download" /></span>
+              <span className="quick-text">
+                <span className="quick-name">Update to {upd.update.version}</span>
+                <span className="quick-hint">A newer TV Home is ready to install</span>
+              </span>
+              <Icon name="chevronRight" size={22} />
+            </button>
+          )}
           {LINKS.map((l) => (
             <button key={l.name} className="quick-row link" type="button" data-nav onClick={() => onAllSettings(l.category, l.page)}>
               <span className="quick-icon"><Icon name={l.icon} /></span>

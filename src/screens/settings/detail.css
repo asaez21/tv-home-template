@@ -731,3 +731,13 @@ button.d-chip:focus {
   margin-left: -8px;
   margin-right: -8px;
 }
+
+/* About: what's new in an update waiting to be installed (the release notes from GitHub) */
+.update-notes {
+  margin: 0;
+  max-height: 180px;
+  overflow: hidden;
+  white-space: pre-line;
+  font-size: 18px;
+  line-height: 1.45;
+}

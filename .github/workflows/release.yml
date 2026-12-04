@@ -1,0 +1,71 @@
+# Builds the TV app for every release and attaches it to a GitHub release, where TVs find it
+# (Settings › About › Update). Runs when a v<version> tag is pushed (scripts/publish-template.sh
+# does that for a release). Needs the signing key in this repo's secrets: run
+# scripts/setup-updates.sh once. Without them it does nothing.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tv-app:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.TVHOME_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: No signing key
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::No signing key in this repo's secrets (run scripts/setup-updates.sh), so no TV app is built."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          fetch-depth: 0 # the tags tell the build it's a release
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build the TV app
+        if: env.HAS_KEY == 'true'
+        env:
+          UPDATE_REPO: ${{ github.repository }}
+          TVHOME_KEYSTORE: ${{ runner.temp }}/tvhome-release.jks
+          TVHOME_KEYSTORE_PASSWORD: ${{ secrets.TVHOME_KEYSTORE_PASSWORD }}
+        run: |
+          echo "${{ secrets.TVHOME_KEYSTORE_BASE64 }}" | base64 -d > "$TVHOME_KEYSTORE"
+          npm ci
+          npm run build
+          npx cap sync android
+          (cd android && ./gradlew assembleRelease --console=plain)
+          rm -f "$TVHOME_KEYSTORE"
+
+      - name: Publish the release
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          git tag --points-at HEAD | grep -qx "$TAG" || { echo "::error::$GITHUB_REF_NAME doesn't match package.json ($TAG)"; exit 1; }
+          cp android/app/build/outputs/apk/release/app-release.apk "tvhome-$VERSION.apk"
+          # what's new: this version's part of CHANGELOG.md
+          awk -v v="$VERSION" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "tvhome-$VERSION.apk" --clobber
+          else
+            gh release create "$TAG" "tvhome-$VERSION.apk" --title "TV Home $VERSION" --notes-file notes.md
+          fi

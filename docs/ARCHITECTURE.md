@@ -36,6 +36,22 @@ Out of the box that's a made-up sample house (`src/assets/sample-house/`). Put y
 pictures in `personal/house/` and the build uses them instead. How to make them, and every other
 AI prompt the project uses, is in [`prompts/`](prompts/README.md).
 
+## Updates
+
+- `src/native/update.ts` asks GitHub for the update repo's latest release
+  (`api.github.com/repos/<UPDATE_REPO>/releases/latest`, through `src/data/http.ts`) and
+  compares its tag with `__APP_VERSION__`. `UPDATE_REPO` is baked in at build time
+  (`vite.config.ts`: the environment, else `.env.local`; GitHub's build uses its own repo).
+- `TvAppsPlugin.installUpdate` downloads the `.apk` into the app's cache and opens Android's
+  installer through the FileProvider (`REQUEST_INSTALL_PACKAGES`). Android only accepts it if
+  it's signed with the same key as the installed app: `android/app/build.gradle` signs debug
+  and release builds with `TVHOME_KEYSTORE` when it's set.
+- `.github/workflows/release.yml` builds `assembleRelease` on a `v*` tag and attaches
+  `tvhome-<version>.apk` to the release, with that version's `CHANGELOG.md` section as notes.
+- Things that must survive an update live outside the APK: photos, wallpapers and the house
+  pictures in `Android/data/com.tvhome.app/files/{photos,wallpaper,house}`; settings in the
+  web view's localStorage.
+
 ## What's in it
 
 - `src/screens/Home.tsx`: clock, house, "Recommended for you" row and the app row

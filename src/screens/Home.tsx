@@ -14,6 +14,7 @@ import { formatClock, formatDay, greeting, useNow } from '../hooks/useNow';
 import { focusEl, focusFirst } from '../nav/remote';
 import { isNativeTv, launchApp, openRecommendation, useHomeHelperOff, useInstalledApps, useTvInputs, useTvRecommendations } from '../native/tvApps';
 import type { Prefs, Update } from '../state/prefs';
+import { useUpdate } from '../native/update';
 import type { PageId } from './settings/types';
 import './home.css';
 
@@ -48,6 +49,8 @@ export function Home({ prefs, update, onOpenQuick, onOpenSearch, onOpenInputs, o
   const helperOff = useHomeHelperOff(prefs.toggles.homeButton !== false);
   // Photo reel / Wallpaper (Settings › Appearance), when there are photos for it; else the house
   const { photos, wallpaper, onPhoto } = useBackdrop(prefs.house);
+  const upd = useUpdate();
+  const hasUpdate = upd.step === 'available' || upd.step === 'permission';
   const installed = useInstalledApps();
   // On the TV, wait for the real apps instead of flashing the stand-in tiles first.
   const tvInputs = useTvInputs();
@@ -289,8 +292,9 @@ export function Home({ prefs, update, onOpenQuick, onOpenSearch, onOpenInputs, o
         <button className="icon-btn" type="button" data-nav aria-label="Live TV and inputs" onClick={onOpenInputs}>
           <Icon name="inputs" />
         </button>
-        <button className="icon-btn" type="button" data-nav aria-label="Settings" onClick={onOpenQuick}>
+        <button className="icon-btn" type="button" data-nav aria-label={hasUpdate ? 'Settings, update available' : 'Settings'} onClick={onOpenQuick}>
           <Icon name="settings" />
+          {hasUpdate && <span className="icon-dot" aria-hidden="true" />}
         </button>
       </div>
 

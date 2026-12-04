@@ -3,11 +3,16 @@
 Every release on `main`, newest first. Version numbers: bug fix = last number,
 new feature = middle number, big change = first number (see README › Versions).
 
-## Next (on dev)
+## 1.0.1 — 2026-12-03
 
 - The screensaver's "Home screen picture" (was "House at night") shows what Settings › Appearance
   has picked: the house, the Photo reel or the Wallpaper. "Family photos" shows your Photo reel
   when it has photos.
+- Updates from GitHub: Settings › About finds a newer TV Home and installs it (Android asks
+  once on the TV). A dot on the Settings button says when one is ready. GitHub builds the TV app
+  for every release (`.github/workflows/release.yml`); set up with `scripts/setup-updates.sh`.
+- Your house pictures live on the TV next to the app (`scripts/house.sh`, run by
+  `scripts/firetv.sh`), so updates keep them.
 
 ## 1.0.0 — 2026-12-03
 
