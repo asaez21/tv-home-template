@@ -118,6 +118,10 @@ export function moveFocus(dir: Direction): void {
       case 'down': along = b.top - a.bottom; across = bx - ax; if (by <= ay) continue; break;
       default: along = a.top - b.bottom; across = bx - ax; if (by >= ay) continue; break; // 'up'
     }
+    // Up/down: something lined up with this item's left edge wins (the rows all start at the same
+    // place, so from the first widget Up goes to the first app, Live TV, even if a wider tile's
+    // middle happens to sit closer).
+    if ((dir === 'up' || dir === 'down') && Math.abs(b.left - a.left) < 8) across = 0;
     // Prefer elements straight ahead; sideways distance counts more.
     const score = Math.max(along, 0) + Math.abs(across) * 2;
     if (score < bestScore) {

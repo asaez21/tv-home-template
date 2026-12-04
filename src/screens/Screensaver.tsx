@@ -98,7 +98,7 @@ export function Screensaver({ prefs }: { prefs: Prefs }) {
       {/* 'house' is whatever Home shows (Settings › Appearance): the house, Photo reel or Wallpaper */}
       {style === 'house' &&
         (onPhoto ? (
-          <div className="saver-house saver-pics">
+          <div className={wallpaper === undefined ? 'saver-house saver-pics saver-reel' : 'saver-house saver-pics'}>
             <PhotoBackdrop photos={photos} wallpaper={wallpaper} seconds={prefs.house.reelSeconds} />
           </div>
         ) : (
@@ -108,7 +108,7 @@ export function Screensaver({ prefs }: { prefs: Prefs }) {
         ))}
       {style === 'photos' &&
         (reel.length ? (
-          <div className="saver-house saver-pics">
+          <div className="saver-house saver-pics saver-reel">
             <PhotoBackdrop photos={reel} seconds={prefs.house.reelSeconds} />
           </div>
         ) : (

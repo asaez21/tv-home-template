@@ -3,6 +3,12 @@
 Every release on `main`, newest first. Version numbers: bug fix = last number,
 new feature = middle number, big change = first number (see README › Versions).
 
+## 1.0.2 — 2026-12-03
+
+- Remote: Up from the first widget goes to the first app (Live TV), the one lined up above it.
+- Screensaver: Photo reel pictures fill the screen, the people centred, instead of sitting top
+  right where they go on the home screen.
+
 ## 1.0.1 — 2026-12-03
 
 - The screensaver's "Home screen picture" (was "House at night") shows what Settings › Appearance

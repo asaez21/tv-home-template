@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-111">
+  <img alt="Version 1.0.2" src="https://img.shields.io/badge/version-1.0.2-111">
   <img alt="Tested on Fire TV" src="https://img.shields.io/badge/tested%20on-Fire%20TV%20Stick-2f7d6d">
 </p>
 

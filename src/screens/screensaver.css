@@ -29,6 +29,13 @@
 .saver-house.saver-pics {
   filter: brightness(0.8) saturate(0.9);
 }
+/* Photo reel pictures are made for Home: the people top right, next to the clock (x 730-1700,
+   y 40-500; tools/photo_pop.swift, PhotoInbox.java). Here, zoom in on them so they fill the screen
+   like a wallpaper. Scale 1.47 shows x ~560-1870, y 0-735 of the picture. */
+.saver-reel .photo-bd {
+  transform: scale(1.47);
+  transform-origin: 1762px 0;
+}
 .saver-house.saver-pics::after {
   background: radial-gradient(130% 100% at 60% 40%, rgba(5, 7, 11, 0) 30%, rgba(5, 7, 11, 0.6) 85%);
 }
