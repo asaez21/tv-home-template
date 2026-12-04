@@ -83,7 +83,7 @@ Open http://localhost:5173 and use the keyboard as the remote: arrow keys, Enter
 Escape for Back.
 
 **On a Fire TV / Android TV.** Turn on developer options and ADB debugging on the device,
-install Java 21 and the Android SDK, then:
+install Node.js 24 or newer, Java 21 and the Android SDK, then:
 
 ```bash
 cp .env.example .env.local   # put your device's IP address in FIRETV_IP
