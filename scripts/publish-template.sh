@@ -31,6 +31,10 @@ git archive "$REF" | tar -x -C "$WORK/repo"
 rm -rf "$WORK/repo/.claude"
 
 cd "$WORK/repo"
+# commits there show only your GitHub name and its private noreply address, not this computer's
+LOGIN=$(gh api user -q .login)
+git config user.name "$LOGIN"
+git config user.email "$(gh api user -q .id)+$LOGIN@users.noreply.github.com"
 git add -A
 if [ -n "$RELEASE" ] && git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
   echo "v$VERSION is already in the template."
