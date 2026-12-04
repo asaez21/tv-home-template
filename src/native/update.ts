@@ -4,7 +4,7 @@ import { isNativeTv, TvApps } from './tvApps';
 
 /**
  * Updates from GitHub (Settings › About). Every release tagged v<version> in the update repo gets
- * a TV Home app built by GitHub (.github/workflows/release.yml). The TV looks for a newer one now
+ * a Ale TV app built by GitHub (.github/workflows/release.yml). The TV looks for a newer one now
  * and then; installing it downloads the file and Android asks "Install update?" on the TV.
  * The repo is set when the app is built (UPDATE_REPO, see vite.config.ts); empty = no updates.
  */
@@ -22,7 +22,7 @@ export type UpdateState =
   | { step: 'idle' | 'checking' | 'current' }
   | { step: 'available'; update: Update }
   | { step: 'downloading'; update: Update; percent: number }
-  | { step: 'permission'; update: Update } // Android first wants TV Home allowed to install apps
+  | { step: 'permission'; update: Update } // Android first wants Ale TV allowed to install apps
   | { step: 'error'; message: string; update?: Update };
 
 interface GitHubRelease {
@@ -89,7 +89,7 @@ export async function installUpdate(): Promise<void> {
   });
   try {
     const r = await TvApps.installUpdate({ url: update.url, size: update.size });
-    // Android's own screens take over from here; back on TV Home it can be pressed again
+    // Android's own screens take over from here; back on Ale TV it can be pressed again
     set(r.needsPermission ? { step: 'permission', update } : { step: 'available', update });
   } catch {
     set({ step: 'error', message: "Couldn't download the update. Try again in a minute.", update });
@@ -112,7 +112,7 @@ export function useUpdate(): UpdateState {
 
 const CHECK_EVERY = 12 * 60 * 60 * 1000;
 
-/** Looks for an update a minute after TV Home starts, then twice a day (App.tsx). */
+/** Looks for an update a minute after Ale TV starts, then twice a day (App.tsx). */
 export function useUpdateChecks(): void {
   useEffect(() => {
     if (!UPDATE_REPO || !isNativeTv) return;

@@ -2,9 +2,9 @@
 # One-time setup so your TVs can update themselves from GitHub (Settings › About).
 #   sh scripts/setup-updates.sh [owner/repo]      (default: <your GitHub user>/tv-home-template)
 #
-# 1. Makes the key that signs every TV Home you build: personal/tvhome-release.jks (never committed),
+# 1. Makes the key that signs every Ale TV you build: personal/tvhome-release.jks (never committed),
 #    its password in .env.local. Keep a copy of both somewhere safe: without them your TVs can't
-#    take updates, and installing a build signed by a new key means removing TV Home first.
+#    take updates, and installing a build signed by a new key means removing Ale TV first.
 # 2. Puts that key in the repo's GitHub secrets, so GitHub can build signed releases
 #    (.github/workflows/release.yml) whenever a v<version> tag is pushed.
 # 3. Writes UPDATE_REPO to .env.local, so the TV app you build here looks there for updates.
@@ -22,7 +22,7 @@ if [ ! -f "$KEY" ]; then
   [ -n "$PASS" ] || PASS=$(openssl rand -hex 24)
   mkdir -p personal
   "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEY" -alias tvhome -keyalg RSA -keysize 4096 -validity 36500 \
-    -storepass "$PASS" -keypass "$PASS" -dname "CN=TV Home" >/dev/null 2>&1
+    -storepass "$PASS" -keypass "$PASS" -dname "CN=Ale TV" >/dev/null 2>&1
   echo "Made the signing key: $KEY (back it up, with TVHOME_KEYSTORE_PASSWORD from .env.local)"
 fi
 [ -n "$PASS" ] || { echo "TVHOME_KEYSTORE_PASSWORD is missing from .env.local for $KEY"; exit 1; }

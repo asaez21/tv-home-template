@@ -43,7 +43,7 @@ import java.util.Map;
 /**
  * Photos sent from a phone (Settings › Appearance › Add photos).
  *
- * While that screen is open, TV Home answers on the home Wi-Fi at http://<this TV>:8790. The TV
+ * While that screen is open, Ale TV answers on the home Wi-Fi at http://<this TV>:8790. The TV
  * shows a QR code with that address and a one-time code; the phone's browser gets a small page
  * (res/raw/upload_page.html) that shrinks each picture and sends it here. Nothing goes through
  * the internet, and requests without the code are turned away.

@@ -126,7 +126,7 @@
   font-size: 64px;
 }
 
-/* shown only when the Home-button helper is off and TV Home couldn't turn it back on */
+/* shown only when the Home-button helper is off and Ale TV couldn't turn it back on */
 .helper-off {
   position: absolute;
   z-index: 3;
@@ -168,7 +168,7 @@
 .icon-btn {
   position: relative;
 }
-/* a newer TV Home is ready (Settings › About) */
+/* a newer Ale TV is ready (Settings › About) */
 .icon-dot {
   position: absolute;
   top: 6px;

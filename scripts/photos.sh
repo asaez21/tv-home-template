@@ -7,7 +7,7 @@
 # photos/ai with the same name; it's used instead of the original in photos/in.
 #
 # Each photo is turned into two layers on this Mac (tools/photo_pop.swift: the people cut out,
-# the rest blurred), then copied into TV Home's own folder on the stick. The TV keeps exactly
+# the rest blurred), then copied into Ale TV's own folder on the stick. The TV keeps exactly
 # what's in photos/in (up to 10, by name); photos/ is never committed.
 set -e
 cd "$(dirname "$0")/.."
@@ -50,4 +50,4 @@ for bg in photos/out/wallpaper/*.bg.jpg; do
   "$ADB" push "$bg" $WALL/ >/dev/null
   w=$((w + 1))
 done
-echo "$n photo(s) and $w wallpaper(s) on the TV. Open TV Home (or press Home) to see them."
+echo "$n photo(s) and $w wallpaper(s) on the TV. Open Ale TV (or press Home) to see them."

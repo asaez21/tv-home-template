@@ -1,0 +1,29 @@
+<!-- The Ale TV logo: the A drawn as a house with a lit window. Rendered into every Android
+     picture (opening screen, app icon, Fire TV banner) by tools/brand/render.mjs. -->
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:LogoInter;src:url(../../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2) format('woff2');font-weight:800}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;background:#05070b}
+body.clear{background:transparent}
+.word{display:flex;align-items:flex-end;font-family:LogoInter;font-weight:800;color:#f2f4f7;line-height:1;letter-spacing:-0.01em;white-space:nowrap}
+.word svg{display:block;margin-right:-0.02em}
+.word span{display:block}
+.round{border-radius:50%;background:#05070b;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<script>
+const q=new URLSearchParams(location.search), kind=q.get('kind'), W=innerWidth, H=innerHeight;
+// the A as a house: a roof with overhanging eaves, and a lit 2x2 window where the A's bar would be
+const mark=(h)=>`<svg width="${h*1.0}" height="${h}" viewBox="0 0 100 100" aria-hidden="true">
+<path d="M0 100 L40 0 L60 0 L100 100 L76 100 L50 33 L24 100 Z" fill="#f2f4f7"/>
+<g fill="#FFC56B"><rect x="40" y="68" width="9" height="9" rx="1.2"/><rect x="51" y="68" width="9" height="9" rx="1.2"/><rect x="40" y="79" width="9" height="9" rx="1.2"/><rect x="51" y="79" width="9" height="9" rx="1.2"/></g></svg>`;
+function word(fs){ // fs = font size in px; the mark is as tall as the capitals
+  const cap=fs*0.727;
+  return `<div class="word" style="font-size:${fs}px"><span style="height:${cap}px;display:flex;align-items:flex-end">${mark(cap)}</span><span style="height:${cap}px;line-height:${cap*1.0}px;transform:translateY(${fs*0.0}px)">le TV</span></div>`;
+}
+if(kind==='splash'){ const w=Math.min(W*(W>H?0.26:0.5), H*0.6); document.body.innerHTML=word(w/2.75); }
+else if(kind==='banner'){ document.body.innerHTML=word(W*0.66/2.75); }
+else if(kind==='icon'){ document.body.innerHTML=mark(W*0.56); }
+else if(kind==='round'){ document.body.classList.add('clear'); document.body.innerHTML=`<div class="round" style="width:${W}px;height:${H}px">${mark(W*0.5)}</div>`; }
+else if(kind==='fg'){ document.body.classList.add('clear'); document.body.innerHTML=mark(W*0.36); }
+else { document.body.innerHTML=word(W*0.6/2.75); }
+</script></body></html>

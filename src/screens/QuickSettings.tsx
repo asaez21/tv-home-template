@@ -70,7 +70,7 @@ export function QuickSettings({ prefs, onToggle, onToggleTheme, onAllSettings }:
               <span className="quick-icon"><Icon name="download" /></span>
               <span className="quick-text">
                 <span className="quick-name">Update to {upd.update.version}</span>
-                <span className="quick-hint">A newer TV Home is ready to install</span>
+                <span className="quick-hint">A newer Ale TV is ready to install</span>
               </span>
               <Icon name="chevronRight" size={22} />
             </button>

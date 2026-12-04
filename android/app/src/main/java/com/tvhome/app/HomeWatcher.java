@@ -20,13 +20,13 @@ import android.view.accessibility.AccessibilityEvent;
 import android.widget.ImageView;
 
 /**
- * Makes TV Home the home screen on Fire TV, which doesn't let you pick another one.
+ * Makes Ale TV the home screen on Fire TV, which doesn't let you pick another one.
  *
  * When the remote's Home button is pressed (Amazon broadcasts that right away) or Amazon's
- * own home screen comes up (e.g. when the TV turns on), this opens TV Home.
+ * own home screen comes up (e.g. when the TV turns on), this opens Ale TV.
  *
  * Android holds back app launches for ~5 s after Home is pressed, and only Amazon's own
- * apps are exempt. To hide that wait, a picture of TV Home (taken when it was last on
+ * apps are exempt. To hide that wait, a picture of Ale TV (taken when it was last on
  * screen) covers the screen at once; the real screen takes over as soon as it opens.
  *
  * It's an accessibility service, turned on once over adb by scripts/firetv.sh. It only
@@ -41,9 +41,9 @@ public class HomeWatcher extends AccessibilityService {
     private static final String HOME_PRESSED = "com.amazon.tv.devicecontrol.HOME_PRESSED";
     private static final long COVER_TIMEOUT_MS = 9000;
 
-    /** The last picture of TV Home (set by MainActivity when it leaves the screen). */
+    /** The last picture of Ale TV (set by MainActivity when it leaves the screen). */
     static volatile Bitmap snapshot = null;
-    /** TV Home's background colour, for the cover when there's no picture yet. */
+    /** Ale TV's background colour, for the cover when there's no picture yet. */
     static volatile int backgroundColor = Color.BLACK;
 
     private static HomeWatcher instance;
@@ -170,7 +170,7 @@ public class HomeWatcher extends AccessibilityService {
             inTvSettings = false;
         }
         if (!amazon) return;
-        // TV off: opening TV Home now doesn't take; the screen-on check above does it
+        // TV off: opening Ale TV now doesn't take; the screen-on check above does it
         if (!((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) return;
         // only Amazon's home screen itself (e.g. ui.HomeActivity_vNext), not its settings or app library
         if (cls == null || !cls.toString().contains(".ui.HomeActivity")) return;
@@ -196,7 +196,7 @@ public class HomeWatcher extends AccessibilityService {
         startActivity(open);
     }
 
-    // ---- The cover: a picture of TV Home while Android holds the launch back ----
+    // ---- The cover: a picture of Ale TV while Android holds the launch back ----
 
     private void showCover() {
         if (cover != null) return;

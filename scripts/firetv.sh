@@ -12,7 +12,7 @@ ADB="$ANDROID_HOME/platform-tools/adb"
 [ -z "$FIRETV_IP" ] && [ -f .env.local ] && FIRETV_IP=$(sed -n 's/^FIRETV_IP=//p' .env.local | tr -d '"\r')
 IP="${FIRETV_IP:?put FIRETV_IP=<the Fire TV address> in .env.local}"
 
-# sign with your TV Home key when there is one (scripts/setup-updates.sh), so GitHub's releases
+# sign with your Ale TV key when there is one (scripts/setup-updates.sh), so GitHub's releases
 # can update what's installed here
 if [ -f personal/tvhome-release.jks ]; then
   export TVHOME_KEYSTORE="$PWD/personal/tvhome-release.jks"
@@ -28,7 +28,7 @@ fi
 if ! OUT=$(ANDROID_SERIAL="$IP:5555" "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk 2>&1); then
   echo "$OUT"
   case "$OUT" in
-    *INSTALL_FAILED_UPDATE_INCOMPATIBLE*) echo "The TV has TV Home signed with a different key: sh scripts/switch-key.sh moves it over, keeping its settings and photos." ;;
+    *INSTALL_FAILED_UPDATE_INCOMPATIBLE*) echo "The TV has Ale TV signed with a different key: sh scripts/switch-key.sh moves it over, keeping its settings and photos." ;;
   esac
   exit 1
 fi
@@ -37,7 +37,7 @@ echo "$OUT" | tail -1
 [ -f personal/house/home-snow.webp ] && sh scripts/house.sh || true
 # let the app read the streaming apps' recommendations (for "Recommended for you")
 ANDROID_SERIAL="$IP:5555" "$ADB" shell cmd notification allow_listener com.tvhome.app/com.tvhome.app.RecsListener || true
-# make the remote's Home button (and power-on) open TV Home: turn on the HomeWatcher helper,
+# make the remote's Home button (and power-on) open Ale TV: turn on the HomeWatcher helper,
 # keeping any other accessibility services that are already on
 HELPER=com.tvhome.app/com.tvhome.app.HomeWatcher
 ON=$(ANDROID_SERIAL="$IP:5555" "$ADB" shell settings get secure enabled_accessibility_services | tr -d '\r')
@@ -47,6 +47,6 @@ case "$ON" in
   *) ANDROID_SERIAL="$IP:5555" "$ADB" shell settings put secure enabled_accessibility_services "$ON:$HELPER" ;;
 esac
 ANDROID_SERIAL="$IP:5555" "$ADB" shell settings put secure accessibility_enabled 1
-# and let TV Home switch that helper back on by itself if Android ever turns it off (force-stop)
+# and let Ale TV switch that helper back on by itself if Android ever turns it off (force-stop)
 ANDROID_SERIAL="$IP:5555" "$ADB" shell pm grant com.tvhome.app android.permission.WRITE_SECURE_SETTINGS || true
 [ -n "$NO_LAUNCH" ] || ANDROID_SERIAL="$IP:5555" "$ADB" shell am start -n com.tvhome.app/.MainActivity

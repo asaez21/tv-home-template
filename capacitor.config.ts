@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // Android TV / Fire TV wrapper: shows the built web app (dist/) full screen.
 const config: CapacitorConfig = {
   appId: 'com.tvhome.app',
-  appName: 'TV Home',
+  appName: 'Ale TV',
   webDir: 'dist',
   // no logging of every call between the page and Android: the app list alone is ~0.8 MB of text
   loggingBehavior: 'none',

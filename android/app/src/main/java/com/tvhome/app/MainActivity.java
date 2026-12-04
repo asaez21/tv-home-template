@@ -50,7 +50,7 @@ public class MainActivity extends BridgeActivity {
         // tell the page it's back in front (e.g. Home was pressed): it closes the screensaver
         if (getBridge() != null) getBridge().getWebView().evaluateJavascript("window.dispatchEvent(new Event('tvhome-resume'));", null);
         // after the real titles have loaded, and only if the last picture is old: drawing it freezes
-        // the screen for about a second on a Fire TV Stick, so not every time TV Home comes back
+        // the screen for about a second on a Fire TV Stick, so not every time Ale TV comes back
         if (HomeWatcher.snapshot == null || android.os.SystemClock.uptimeMillis() - snappedAt > SNAP_MAX_AGE) ui.postDelayed(snap, 12_000);
     }
 

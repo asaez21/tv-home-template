@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/hero.jpg" alt="TV Home on a living-room TV: a big clock, a picture of a house at dusk, recommended shows, apps and widgets" width="100%">
+  <img src="docs/images/hero.jpg" alt="Ale TV on a living-room TV: a big clock, a picture of a house at dusk, recommended shows, apps and widgets" width="100%">
 </p>
 
-<h1 align="center">TV Home</h1>
+<h1 align="center">Ale TV</h1>
 
 <p align="center">
   <b>A calmer home screen for your TV.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.2" src="https://img.shields.io/badge/version-1.0.2-111">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-111">
   <img alt="Tested on Fire TV" src="https://img.shields.io/badge/tested%20on-Fire%20TV%20Stick-2f7d6d">
 </p>
 
@@ -62,7 +62,7 @@ Only what has actually been run on a real TV is marked as working.
 |---|---|
 | **Amazon Fire TV Stick** | ✅ **Works.** Tested daily on a Fire TV Stick (Fire OS 7) plugged into a Roku TV |
 | **Android TV / Google TV** | ⚪ **Not tested.** Uses the same Android app as Fire TV, so it should mostly work; Fire TV-only parts (taking over the home screen, Amazon's recommendations) won't |
-| **Roku TV** | ✅ **Works with a streaming stick plugged in.** Tested: a Fire TV Stick in a Roku TV's HDMI port. A Chromecast with Google TV or Google TV Streamer should also work, apart from the Fire TV-only parts (not tested). TV Home can't run on Roku's own system: Roku doesn't let apps open other apps or replace its home screen |
+| **Roku TV** | ✅ **Works with a streaming stick plugged in.** Tested: a Fire TV Stick in a Roku TV's HDMI port. A Chromecast with Google TV or Google TV Streamer should also work, apart from the Fire TV-only parts (not tested). Ale TV can't run on Roku's own system: Roku doesn't let apps open other apps or replace its home screen |
 | **LG** (webOS) | ⚪ **Not tested.** No LG TV to try it on yet |
 | **Samsung** (Tizen) | ⚪ **Not tested.** No Samsung TV to try it on yet |
 
@@ -87,7 +87,7 @@ install Node.js 24 or newer, Java 21 and the Android SDK, then:
 
 ```bash
 cp .env.example .env.local   # put your device's IP address in FIRETV_IP
-sh scripts/firetv.sh         # builds, installs and opens TV Home
+sh scripts/firetv.sh         # builds, installs and opens Ale TV
 ```
 
 ## Make it yours
@@ -102,6 +102,9 @@ computer: git never commits it.
 | `.env.local` | Your TV's address, an optional Gemini API key, and the update settings (see `.env.example`). |
 | `personal/tvhome-release.jks` | The key that signs your TV app, so your TVs accept updates only from you ([Updates](#updates)). Back it up. |
 | `photos/` | Photos put on the TV from a computer (`scripts/photos.sh`), if you'd rather not use your phone. |
+
+To rename it or change the logo, edit `tools/brand/logo.html`, then run
+`node tools/brand/render.mjs`: it draws the opening screen, app icon and Fire TV banner.
 
 Click **Use this template** on GitHub to start your own copy.
 
@@ -126,12 +129,12 @@ first (`2.0.0`). Every release is tagged and listed in [`CHANGELOG.md`](CHANGELO
 ## Updates
 
 TVs update themselves from GitHub. Every release gets a ready-to-install TV app, built by GitHub
-([`release.yml`](.github/workflows/release.yml)) and attached to the release. TV Home looks for
+([`release.yml`](.github/workflows/release.yml)) and attached to the release. Ale TV looks for
 a newer one a minute after it starts and twice a day; when there is one, a dot appears on the
 Settings button and **Settings › About** shows **Update to …** with what's new. Press it, then
 **Install** on Android's screen. Settings, photos and your house pictures stay.
 
-The first time, Fire TV asks to allow TV Home to install apps: turn it on, press Back, and
+The first time, Fire TV asks to allow Ale TV to install apps: turn it on, press Back, and
 press **Update** again.
 
 **Setting it up for your copy** (once):
@@ -142,7 +145,7 @@ sh scripts/firetv.sh          # installs a build signed with that key
 ```
 
 Your repo has to be public for TVs to download from it (`personal/` and `.env.local` are never
-in it). If the TV already has TV Home signed with another key, `sh scripts/switch-key.sh` moves
+in it). If the TV already has Ale TV signed with another key, `sh scripts/switch-key.sh` moves
 it over once, keeping its settings and photos.
 
 ## How it's built

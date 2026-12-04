@@ -150,7 +150,7 @@ function updateLine(u: UpdateState): { hint: string; action?: string; run?: () =
     case 'downloading':
       return { hint: `Downloading version ${u.update.version}… ${u.percent}%` };
     case 'permission':
-      return { hint: 'Turn on "Allow" for TV Home on the screen that opened, press Back, then update again.', action: `Update to ${u.update.version}`, run: installUpdate, ready: true };
+      return { hint: 'Turn on "Allow" for Ale TV on the screen that opened, press Back, then update again.', action: `Update to ${u.update.version}`, run: installUpdate, ready: true };
     case 'error':
       return { hint: u.message, action: 'Try again', run: u.update ? installUpdate : checkForUpdate };
   }

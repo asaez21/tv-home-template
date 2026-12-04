@@ -27,7 +27,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // One key signs every TV Home you install, so a TV takes an update only from you (Android
+    // One key signs every Ale TV you install, so a TV takes an update only from you (Android
     // refuses an update signed with a different key). The key file and its password stay off git:
     // TVHOME_KEYSTORE / TVHOME_KEYSTORE_PASSWORD from .env.local (scripts/firetv.sh) or from
     // GitHub's secrets (.github/workflows/release.yml). Make one with scripts/setup-updates.sh.

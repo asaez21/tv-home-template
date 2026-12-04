@@ -137,7 +137,7 @@ public class TvAppsPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Keeps the screen awake while TV Home is in front, so the page's own screensaver runs instead of Fire TV's. */
+    /** Keeps the screen awake while Ale TV is in front, so the page's own screensaver runs instead of Fire TV's. */
     @PluginMethod
     public void keepScreenOn(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
@@ -477,8 +477,8 @@ public class TvAppsPlugin extends Plugin {
     // ---- Updates (Settings > About), see src/native/update.ts ----
 
     /**
-     * Downloads a newer TV Home from its GitHub release and hands it to Android's installer, which
-     * asks "Install update?" on the TV. The first time, Android asks to allow TV Home to install
+     * Downloads a newer Ale TV from its GitHub release and hands it to Android's installer, which
+     * asks "Install update?" on the TV. The first time, Android asks to allow Ale TV to install
      * apps: that opens the right settings page and resolves { needsPermission: true }.
      */
     @PluginMethod

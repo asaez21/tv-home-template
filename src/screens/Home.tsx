@@ -281,7 +281,7 @@ export function Home({ prefs, update, onOpenQuick, onOpenSearch, onOpenInputs, o
 
       {helperOff && (
         <p className="helper-off" role="status">
-          The Home button can't open TV Home right now, so it goes to Amazon's screen. Reinstalling TV Home fixes it.
+          The Home button can't open Ale TV right now, so it goes to Amazon's screen. Reinstalling Ale TV fixes it.
         </p>
       )}
 

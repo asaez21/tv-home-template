@@ -5,7 +5,7 @@ import { isNativeTv } from '../native/tvApps';
 // On the TV the request goes out through Android instead of the web view, which has no
 // such limit; in the browser (development only) it goes through Vite's small proxy.
 
-const UA = 'Mozilla/5.0 (Linux; Android 9; AFTSSS) TVHome/0.1';
+const UA = 'Mozilla/5.0 (Linux; Android 9; AFTSSS) TVHome/' + __APP_VERSION__;
 
 async function get(url: string, kind: 'json' | 'text'): Promise<unknown> {
   if (isNativeTv) {

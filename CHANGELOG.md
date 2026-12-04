@@ -3,6 +3,14 @@
 Every release on `main`, newest first. Version numbers: bug fix = last number,
 new feature = middle number, big change = first number (see README › Versions).
 
+## 1.1.0 — 2026-12-03
+
+- Renamed Ale TV, with its own logo: the A drawn as a house with a lit window. It's on the
+  opening screen (now dark instead of a white flash), the app icon and the Fire TV banner
+  (`tools/brand/`, made from a Gemini design).
+- Settings › About in the settings list showed "App version 0.1.0" forever; it shows the real
+  version now.
+
 ## 1.0.2 — 2026-12-03
 
 - Remote: Up from the first widget goes to the first app (Live TV), the one lined up above it.

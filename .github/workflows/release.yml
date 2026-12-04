@@ -73,5 +73,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "tvhome-$VERSION.apk" --clobber
           else
-            gh release create "$TAG" "tvhome-$VERSION.apk" --title "TV Home $VERSION" --notes-file notes.md
+            gh release create "$TAG" "tvhome-$VERSION.apk" --title "Ale TV $VERSION" --notes-file notes.md
           fi

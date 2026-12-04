@@ -1,4 +1,4 @@
-# How TV Home works
+# How Ale TV works
 
 Notes for people changing the code. The README covers using it.
 
@@ -22,11 +22,11 @@ with notification access, which the script grants over adb
 (`cmd notification allow_listener com.tvhome.app/com.tvhome.app.RecsListener`).
 In the browser, sample titles are shown instead.
 
-The remote's Home button (and turning the TV on) opens TV Home instead of Amazon's
+The remote's Home button (and turning the TV on) opens Ale TV instead of Amazon's
 home screen. Fire TV doesn't let you pick another home screen, so a small
 accessibility helper (`HomeWatcher.java`, turned on by the script) watches for
-Amazon's home screen and opens TV Home. Android holds app launches back for about
-5 seconds after Home is pressed, so a picture of TV Home covers the screen
+Amazon's home screen and opens Ale TV. Android holds app launches back for about
+5 seconds after Home is pressed, so a picture of Ale TV covers the screen
 during that wait. Settings > Home screen > "Open with the Home button" turns it off.
 
 "My house" (Settings › Appearance) shows a photoreal picture of a house, one per kind of
@@ -64,7 +64,7 @@ AI prompt the project uses, is in [`prompts/`](prompts/README.md).
   through a small dev-only proxy in `vite.config.ts`. Cameras, car, home controls, energy,
   calendar and deliveries say "Not set up yet" until they're connected from the phone app.
 - `src/screens/Screensaver.tsx`: starts after the idle time set in Settings › Display
-  (house at night, posters from your apps, or a clock). While TV Home is in front it keeps
+  (house at night, posters from your apps, or a clock). While Ale TV is in front it keeps
   Fire TV's own screensaver away, and hands back to it after an hour so the TV can sleep.
 - `src/screens/AppMenu.tsx`: hold OK on an app to move it, hide it, or open its app info.
   Hidden apps come back from Settings › Home screen › App order.

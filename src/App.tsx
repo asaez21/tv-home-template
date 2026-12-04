@@ -85,7 +85,7 @@ export function App() {
     goHome();
   }, [reset, goHome]);
 
-  // a newer TV Home on GitHub (Settings › About)
+  // a newer Ale TV on GitHub (Settings › About)
   useUpdateChecks();
 
   // Fire TV: whether the remote's Home button opens this screen (Settings > Home screen).

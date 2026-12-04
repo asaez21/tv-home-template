@@ -95,7 +95,7 @@ export const CATEGORIES: Category[] = [
     name: 'About', icon: 'shield', desc: 'What this TV keeps, and this app.',
     rows: [
       { kind: 'value', name: 'Data stored on this TV', value: 'Settings only', page: 'about' },
-      { kind: 'value', name: 'App version', value: '0.1.0', page: 'about' },
+      { kind: 'value', name: 'App version', value: __APP_VERSION__, page: 'about' },
       { kind: 'link', name: 'TV settings', hint: "Opens your TV's own menu", page: 'about' }
     ]
   }

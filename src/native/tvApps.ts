@@ -197,9 +197,9 @@ export function useTvRecommendations(): TvRecommendation[] | null {
 
 /** Fire TV: whether the remote's Home button opens this screen (see HomeWatcher.java). */
 /**
- * Fire TV: true when the Home-button helper is off even though TV Home should open on Home
- * (Android turns it off when the app is force-stopped; TV Home turns it back on by itself when
- * it can, so this is only true if that didn't work). Checked on start and each time TV Home comes back.
+ * Fire TV: true when the Home-button helper is off even though Ale TV should open on Home
+ * (Android turns it off when the app is force-stopped; Ale TV turns it back on by itself when
+ * it can, so this is only true if that didn't work). Checked on start and each time Ale TV comes back.
  */
 export function useHomeHelperOff(wanted: boolean): boolean {
   const [off, setOff] = useState(false);
@@ -339,7 +339,7 @@ async function readPhotos(): Promise<Photos> {
   return r.ok ? ((await r.json()) as Photos) : NO_PHOTOS;
 }
 
-/** The photos on this TV. Looks again when TV Home comes back to the screen. */
+/** The photos on this TV. Looks again when Ale TV comes back to the screen. */
 export function usePhotos(): Photos {
   const [photos, setPhotos] = useState<Photos>(NO_PHOTOS);
   useEffect(() => {

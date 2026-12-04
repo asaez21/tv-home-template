@@ -20,7 +20,7 @@ trap 'rm -rf "$WORK"' EXIT
 if gh repo view "$TEMPLATE_REPO" >/dev/null 2>&1; then
   gh repo clone "$TEMPLATE_REPO" "$WORK/repo" -- -q
 else
-  gh repo create "$TEMPLATE_REPO" --private --description "TV Home: a home screen for smart TVs (template)" >/dev/null
+  gh repo create "$TEMPLATE_REPO" --private --description "Ale TV: a home screen for smart TVs (template)" >/dev/null
   mkdir "$WORK/repo" && git -C "$WORK/repo" init -q -b main
   git -C "$WORK/repo" remote add origin "https://github.com/$TEMPLATE_REPO.git"
 fi
@@ -44,7 +44,7 @@ if git diff --cached --quiet && [ -z "$RELEASE" ]; then
   echo "Template already matches $REF."
   exit 0
 fi
-if [ -n "$RELEASE" ]; then MSG="TV Home $VERSION"; else MSG="TV Home $VERSION (work in progress, $SHA)"; fi
+if [ -n "$RELEASE" ]; then MSG="Ale TV $VERSION"; else MSG="Ale TV $VERSION (work in progress, $SHA)"; fi
 # a release always gets its own commit and tag, even when the files were already published
 git commit -q --allow-empty -m "$MSG"
 [ -n "$RELEASE" ] && git tag "v$VERSION"

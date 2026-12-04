@@ -47,18 +47,18 @@
         <service
             android:name=".RecsListener"
             android:exported="true"
-            android:label="TV Home recommendations"
+            android:label="Ale TV recommendations"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
 
-        <!-- Fire TV: opens TV Home instead of Amazon's home screen (Home button, power on) -->
+        <!-- Fire TV: opens Ale TV instead of Amazon's home screen (Home button, power on) -->
         <service
             android:name=".HomeWatcher"
             android:exported="false"
-            android:label="TV Home: Home button"
+            android:label="Ale TV: Home button"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -84,10 +84,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Settings › About › Update: hands a newer TV Home from GitHub to Android's installer
+    <!-- Settings › About › Update: hands a newer Ale TV from GitHub to Android's installer
          (Android still asks on the TV before installing) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Granted once by scripts/firetv.sh (adb): lets TV Home turn its Home-button helper back on
+    <!-- Granted once by scripts/firetv.sh (adb): lets Ale TV turn its Home-button helper back on
          by itself, since Android switches it off whenever the app is force-stopped -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
 </manifest>
