@@ -1,0 +1,114 @@
+/* Colors follow the design canvas (Recent.design-inspired). One set per theme. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --chip: #eaeaea;
+  --ink: #0b0b0b;
+  --muted: #6b6b6b;
+  --muted2: #4a4a4a;
+  --line: rgba(0, 0, 0, 0.07);
+  --line2: #cfcfcf;
+  --sel: #0b0b0b;
+  --sel-soft: rgba(0, 0, 0, 0.05);
+  --off: #dadada;
+  --knob-on: #ffffff;
+  --knob-off: #ffffff;
+  --danger: #c8322b;
+  --ok: #1f9d58;
+  --info: #2f6bff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --chip: #242424;
+  --ink: #f2f2f2;
+  --muted: #9a9a9a;
+  --muted2: #bdbdbd;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: #3a3a3a;
+  --sel: #f2f2f2;
+  --sel-soft: rgba(255, 255, 255, 0.07);
+  --off: #2a2a2a;
+  --knob-on: #0b0b0b;
+  --knob-off: #9a9a9a;
+  --danger: #f2786b;
+  --ok: #3bc47a;
+  --info: #7fb8ff;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* TV browsers are driven by the remote, so every focus is a "keyboard" focus.
+   Components draw their own focus state with :focus. */
+:focus {
+  outline: none;
+}
+
+/* The design is a fixed 1920x1080 frame; it is scaled to fit the real screen. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--off);
+  transition: background 0.15s ease-out;
+}
+.switch.on {
+  background: var(--sel);
+}
+.switch .knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--knob-off);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: left 0.15s ease-out;
+}
+.switch.on .knob {
+  left: 32px;
+  background: var(--knob-on);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

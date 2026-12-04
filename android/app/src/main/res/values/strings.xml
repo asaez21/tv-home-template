@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TV Home</string>
+    <string name="title_activity_main">TV Home</string>
+    <string name="package_name">com.tvhome.app</string>
+    <string name="custom_url_scheme">com.tvhome.app</string>
+    <string name="home_watcher_description">Opens TV Home when the remote\'s Home button is pressed or the TV turns on.</string>
+</resources>

@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- The page a phone gets after scanning the QR code in TV Home (Settings > Appearance > Add photos).
+     Served by the TV itself (PhotoInbox.java). Pictures are shrunk here, then sent one by one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add photos to TV Home</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.45 -apple-system, system-ui, sans-serif; background: #0b0b0b; color: #f2f2f2; }
+  main { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { color: #9a9a9a; margin: 0 0 22px; }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .kinds label { display: block; padding: 14px; border-radius: 14px; background: #161616; border: 2px solid #242424; cursor: pointer; }
+  .kinds input { display: none; }
+  .kinds input:checked + span { color: #fff; }
+  .kinds label:has(input:checked) { border-color: #f2f2f2; }
+  .kinds b { display: block; font-size: 17px; }
+  .kinds small { color: #9a9a9a; }
+  .pick { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: #f2f2f2; color: #0b0b0b; font: 600 18px system-ui, sans-serif; }
+  .pick:disabled { opacity: 0.5; }
+  #list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+  #list li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: #161616; }
+  #list li img { width: 72px; height: 48px; object-fit: cover; border-radius: 8px; }
+  #list li span { flex: 1; color: #bdbdbd; }
+  #list li.done span { color: #3bc47a; }
+  #list li.fail span { color: #f2786b; }
+  .ai { margin: 0 0 18px; padding: 16px; border-radius: 14px; background: #161616; }
+  .ai h2 { font-size: 17px; margin: 0 0 6px; }
+  .ai ol { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 4px; color: #bdbdbd; }
+  .ai textarea { width: 100%; box-sizing: border-box; height: 96px; padding: 10px; border: 1px solid #2a2a2a; border-radius: 10px; background: #0b0b0b; color: #bdbdbd; font: 13px/1.4 system-ui, sans-serif; resize: none; }
+  .ai .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .ai button, .ai a { display: block; padding: 12px; border: 0; border-radius: 12px; background: #2a2a2a; color: #f2f2f2; font: 600 15px system-ui, sans-serif; text-align: center; text-decoration: none; }
+  body:has(input[value=wallpaper]:checked) .ai { display: none; }
+  .note { margin-top: 18px; font-size: 14px; color: #9a9a9a; }
+  body[data-state="expired"] main > :not(.expired) { display: none; }
+  .expired { display: none; }
+  body[data-state="expired"] .expired { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <div class="expired">
+    <h1>Scan the code again</h1>
+    <p>This link has run out. Open Settings › Appearance › Add photos on the TV and scan the new code.</p>
+  </div>
+  <h1>Add photos to TV Home</h1>
+  <p>They go straight to your TV over your Wi-Fi.</p>
+  <div class="kinds">
+    <label><input type="radio" name="kind" value="reel" checked /><span><b>Photo reel</b><small>People fitted next to the clock</small></span></label>
+    <label><input type="radio" name="kind" value="wallpaper" /><span><b>Wallpaper</b><small>Fills the whole screen</small></span></label>
+  </div>
+  <section class="ai">
+    <h2>First, let AI frame your photo</h2>
+    <ol>
+      <li>Copy the prompt and open Gemini.</li>
+      <li>Add your photo, paste the prompt, send.</li>
+      <li>Save the picture Gemini makes, then choose it below.</li>
+    </ol>
+    <textarea id="prompt" readonly>Recompose this photo into a wide 16:9 picture for the background of a TV home screen. Zoom in on the people: frame them from about the waist up so their faces are large and clear, and keep everyone in the group together. Put the group on the right side of the frame, with the tops of their heads close to the top edge. Behind them, replace the busy room with a soft, out-of-focus, slightly darker version of the same place, like a portrait shot with a shallow depth of field; let the left side and the bottom of the picture get gradually darker. Keep every person exactly as they are in the photo: the same faces, expressions, eyes, hair, skin tone, body shape, clothes and pose. Do not beautify, age, slim or change anyone, and do not add or remove people. Remove any date stamp. Photorealistic, natural colours, a little cleaner and sharper than the original.</textarea>
+    <div class="row">
+      <button id="copy" type="button">Copy prompt</button>
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a>
+    </div>
+  </section>
+  <input id="files" type="file" accept="image/*" multiple hidden />
+  <button class="pick" id="pick" type="button">Choose photos</button>
+  <ul id="list"></ul>
+  <p class="note">Up to 10 of each. Adding more replaces the oldest.</p>
+</main>
+<script>
+  const code = new URLSearchParams(location.search).get('c') || '';
+  const pick = document.getElementById('pick');
+  const input = document.getElementById('files');
+  const list = document.getElementById('list');
+  pick.onclick = () => input.click();
+  // The page is plain http on the home network, where navigator.clipboard isn't allowed, so copy the old way.
+  const copy = document.getElementById('copy');
+  copy.onclick = () => {
+    const t = document.getElementById('prompt');
+    t.focus();
+    t.setSelectionRange(0, t.value.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.blur();
+    copy.textContent = ok ? 'Copied' : 'Press and hold to copy';
+    setTimeout(() => (copy.textContent = 'Copy prompt'), 2500);
+  };
+  input.onchange = async () => {
+    const files = Array.from(input.files || []).slice(0, 10);
+    input.value = '';
+    if (!files.length) return;
+    const kind = document.querySelector('input[name=kind]:checked').value;
+    pick.disabled = true;
+    for (const file of files) {
+      const li = document.createElement('li');
+      const thumb = document.createElement('img');
+      const label = document.createElement('span');
+      label.textContent = 'Preparing…';
+      li.append(thumb, label);
+      list.prepend(li);
+      try {
+        const small = await shrink(file, 2560);
+        thumb.src = URL.createObjectURL(small);
+        label.textContent = 'Sending to the TV…';
+        const r = await fetch('/upload?c=' + encodeURIComponent(code) + '&kind=' + kind, { method: 'POST', body: small, headers: { 'Content-Type': 'image/jpeg' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'The TV said no');
+        li.className = 'done';
+        label.textContent = 'On the TV';
+      } catch (e) {
+        li.className = 'fail';
+        label.textContent = e.message || 'Couldn’t send';
+      }
+    }
+    pick.disabled = false;
+  };
+  // Decode (the browser turns it the right way up, and reads iPhone photos), shrink, re-encode as JPEG.
+  function shrink(file, max) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k);
+        c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error('Couldn’t read that picture'))), 'image/jpeg', 0.9);
+      };
+      img.onerror = () => reject(new Error('Couldn’t read that picture'));
+      img.src = url;
+    });
+  }
+</script>
+</body>
+</html>

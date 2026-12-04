@@ -1,0 +1,80 @@
+/* Photo reel / Wallpaper: full screen behind everything (see PhotoBackdrop.tsx). */
+.photo-bd {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+.pb-slide {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform;
+  /* zoom around the people (top right), not the middle of the screen */
+  transform-origin: 72% 30%;
+}
+/* Changing photo: the old one drifts a little closer and fades out, while the new one comes in
+   from slightly zoomed and settles into place, on top. */
+.pb-slide.in {
+  z-index: 1;
+  animation: pb-in 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pb-slide.out {
+  animation: pb-out 2.2s ease-in both;
+}
+.pb-bg,
+.pb-fg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  will-change: transform;
+  pointer-events: none;
+}
+/* a slow sideways pan of the photo and its people together */
+.pb-bg {
+  animation: pb-bg var(--drift, 32s) ease-in-out infinite alternate;
+}
+.pb-fg {
+  animation: pb-fg var(--drift, 32s) ease-in-out infinite alternate;
+}
+.photo-bd.reel .pb-bg,
+.photo-bd.reel .pb-fg {
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+.photo-bd.still .pb-bg,
+.photo-bd.still .pb-fg {
+  animation: none;
+}
+
+@keyframes pb-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pb-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.03); }
+}
+@keyframes pb-bg {
+  from { transform: translate3d(8px, 0, 0); }
+  to { transform: translate3d(-8px, 0, 0); }
+}
+/* the people move with the photo (it's sharp, so they're in it too): a slow sideways pan */
+@keyframes pb-fg {
+  from { transform: translate3d(8px, 0, 0); }
+  to { transform: translate3d(-8px, 0, 0); }
+}
+
+/* Wallpaper: the photo fills the screen, so it pans with a touch of zoom to keep its edges off screen */
+.photo-bd.wall .pb-bg {
+  animation-name: pb-wall;
+}
+@keyframes pb-wall {
+  from { transform: scale(1.04) translate3d(12px, 0, 0); }
+  to { transform: scale(1.04) translate3d(-12px, 0, 0); }
+}

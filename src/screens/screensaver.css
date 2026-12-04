@@ -1,0 +1,123 @@
+/* Screensaver: dark, slow, nothing bright staying in one place. */
+.saver {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: #05070b;
+  color: #f2f4f7;
+  animation: saver-in 1.2s ease-out both;
+}
+@keyframes saver-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* House at night: the home picture, dimmed and tinted blue */
+.saver-house {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  filter: brightness(0.5) saturate(0.75);
+  /* no drifting here: on Fire TV a moving layer this size shifts the whole screen a few pixels */
+}
+.saver-house .house {
+  /* the model sits top-right on Home; bring it toward the middle */
+  transform: translate(-12%, 14%) scale(1.08);
+}
+.saver-house::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 55% 45%, rgba(20, 34, 66, 0.15) 0%, rgba(5, 7, 11, 0.85) 75%);
+}
+
+
+/* Photos (posters of the titles your apps recommend, until photos come from the phone) */
+.saver-photo {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 2s ease;
+  filter: brightness(0.8);
+}
+.saver-photo.on {
+  opacity: 1;
+  animation: saver-zoom 12s linear both;
+}
+@keyframes saver-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.saver-caption {
+  position: absolute;
+  z-index: 2;
+  left: 96px;
+  bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+}
+.saver-caption b {
+  font-size: 40px;
+  font-weight: 700;
+}
+.saver-caption span {
+  font-size: 24px;
+  opacity: 0.8;
+}
+.saver-photos::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 40%);
+  pointer-events: none;
+}
+
+/* The time */
+.saver-spot {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  transition: left 3s ease, top 3s ease;
+}
+.saver-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.saver-clock {
+  font-size: 120px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.saver-time.big .saver-clock {
+  font-size: 220px;
+  font-weight: 200;
+}
+.saver-date {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 28px;
+  opacity: 0.75;
+}
+.saver-time.big .saver-date {
+  font-size: 36px;
+}
+.saver-wx {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.saver-clock-only .saver-time {
+  opacity: 0.85;
+}

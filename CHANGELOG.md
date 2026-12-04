@@ -1,0 +1,22 @@
+# Changelog
+
+Every release on `main`, newest first. Version numbers: bug fix = last number,
+new feature = middle number, big change = first number (see README › Versions).
+
+## 1.0.0 — 2026-12-03
+
+The first numbered release. Runs on Fire TV / Android TV (tested on a Fire TV Stick).
+
+- Home screen: clock and welcome, "Recommended for you" from the streaming apps, your apps
+  with their real logos, and a widget shelf (weather, air quality, sports, news, markets,
+  internet speed, Wi-Fi).
+- Behind the home screen, your choice of:
+  - **My house**: a photoreal house picture that follows the weather outside (sample house included);
+  - **Photo reel**: up to 10 photos, people fitted next to the clock, changing every 15 s to 5 min;
+  - **Wallpaper**: one photo filling the screen.
+- Add photos from a phone: scan the QR code in Settings › Appearance, with a Copy prompt /
+  Open Gemini step to frame reel photos with AI first. Remove photos from the same page.
+- Takes over Amazon's home screen on the Home button and when the TV turns on.
+- Screensaver, live inputs, quick settings, app order and hiding.
+- Template-ready: personal pictures, photos and device addresses live in git-ignored places;
+  all AI prompts are in `prompts/`.

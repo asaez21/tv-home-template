@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+*.log
+.claude/settings.local.json
+
+# downloads and working pictures for the house images
+blender/assets/
+blender/out/
+
+# private: photos of the house and API keys
+blender/photos/
+.env.local
+
+# private: your own photos for the photo reel and wallpaper (in = originals, out = TV-ready)
+photos/
+
+# private: everything about your own home and devices (see personal/README in the template docs):
+#   personal/house/home-{sunny,rain,snow}.webp   your "My house" pictures (the sample house is used without them)
+#   personal/prompts/house-details.txt          what your house looks like, added to the house prompt
+personal/

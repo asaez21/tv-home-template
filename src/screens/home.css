@@ -1,0 +1,393 @@
+.home {
+  position: absolute;
+  inset: 0;
+}
+
+.clock {
+  position: absolute;
+  z-index: 2;
+  left: 96px;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* soft halo in the page colour so the time reads clearly over the garden */
+  text-shadow: 0 0 18px var(--bg), 0 0 8px var(--bg), 0 0 3px var(--bg);
+}
+.clock-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.clock-time {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 116px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.clock-ampm {
+  font-size: 34px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.clock-divider {
+  width: 2px;
+  height: 100px;
+  background: var(--ink);
+  opacity: 0.25;
+}
+.clock-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.clock-day {
+  font-size: 30px;
+  font-weight: 600;
+}
+.clock-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  color: var(--muted);
+}
+.welcome {
+  margin: 44px 0 0;
+  font-weight: 500;
+  font-size: 60px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.welcome-sub {
+  margin: 0;
+  font-size: 26px;
+  color: var(--muted);
+}
+/* small lines need a stronger halo to stay readable over the garden */
+.clock-sub,
+.welcome-sub,
+.clock-ampm {
+  color: var(--muted2);
+  text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg), 0 0 24px var(--bg);
+}
+
+/* clock style: greeting first */
+.clock-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 26px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.clock-line b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.greeting-big {
+  margin: 12px 0 0;
+  font-size: 104px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.welcome-sub.big {
+  margin-top: 6px;
+  font-size: 30px;
+}
+
+/* clock style: large */
+.clock-date-caps {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.clock-time.large {
+  font-size: 220px;
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.clock-time.large .clock-ampm {
+  font-size: 52px;
+  letter-spacing: 0;
+}
+.clock-large .welcome {
+  margin-top: 16px;
+  font-size: 64px;
+}
+
+/* shown only when the Home-button helper is off and TV Home couldn't turn it back on */
+.helper-off {
+  position: absolute;
+  z-index: 3;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 900px;
+  margin: 0;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(150, 30, 30, 0.92);
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+}
+
+.top-actions {
+  position: absolute;
+  z-index: 2;
+  right: 96px;
+  top: 56px;
+  display: flex;
+  gap: 16px;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease-out, color 0.15s ease-out;
+}
+.icon-btn:focus {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* "Recommended for you": big cards from the streaming apps (Samsung-style) */
+.recs {
+  position: absolute;
+  z-index: 2;
+  left: 96px;
+  right: 0;
+  top: 470px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.recs h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.rec-row,
+.app-row {
+  display: flex;
+  gap: 24px;
+  /* room for the focus ring and zoom without clipping */
+  margin: -14px 0 0 -14px;
+  padding: 14px 96px 14px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rec-row::-webkit-scrollbar,
+.app-row::-webkit-scrollbar {
+  display: none;
+}
+.rec {
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rec-art {
+  position: relative;
+  display: block;
+  background-size: cover;
+  background-position: center;
+  width: 240px;
+  height: 135px;
+  border-radius: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  will-change: transform; /* own GPU layer: smoother focus on TV sticks */
+}
+.rec:focus .rec-art {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 4px var(--ink) !important;
+}
+.rec-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 26px 12px 10px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 70%);
+}
+.rec-text b {
+  font-size: 18px;
+  font-weight: 700;
+}
+.rec-text span {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.rec-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.rec-progress span {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+
+/* All apps: a row of small logo tiles under the recommendations */
+.apps {
+  position: absolute;
+  z-index: 2;
+  left: 96px;
+  right: 0;
+  top: 682px;
+}
+.app-row {
+  gap: 18px;
+  padding-bottom: 0;
+}
+.app {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.app-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 150px;
+  height: 84px;
+  border-radius: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  will-change: transform; /* own GPU layer: smoother focus on TV sticks */
+}
+.app-icon {
+  width: 48px;
+  height: 48px;
+}
+.app:focus .app-tile {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--ink) !important;
+}
+.app-label {
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+.app:focus .app-label {
+  opacity: 1;
+}
+
+/* Picked up to move: lifted, with arrows either side */
+.app.moving .app-tile {
+  transform: translateY(-10px) scale(1.1);
+  box-shadow: 0 0 0 4px var(--accent, #4c8dff), 0 16px 30px rgba(0, 0, 0, 0.45) !important;
+}
+.app.moving {
+  position: relative;
+}
+.app.moving::before,
+.app.moving::after {
+  position: absolute;
+  top: 18px;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.app.moving::before {
+  content: '‹';
+  left: -16px;
+}
+.app.moving::after {
+  content: '›';
+  right: -16px;
+}
+.app.moving .app-label {
+  opacity: 1;
+  white-space: nowrap;
+}
+
+/* Light mode: no halo around the clock text (a white glow looks odd there). */
+:root[data-theme='light'] .clock,
+:root[data-theme='light'] .clock-sub,
+:root[data-theme='light'] .welcome-sub,
+:root[data-theme='light'] .clock-ampm {
+  text-shadow: none;
+}
+/* ...instead, the small lines are dark and a little bolder so they read over the garden */
+:root[data-theme='light'] .clock-sub,
+:root[data-theme='light'] .clock-ampm,
+:root[data-theme='light'] .welcome-sub {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Over a photo (Photo reel / Wallpaper) the screen is dark whatever the theme: use the dark
+   theme's colours here, so the clock and labels read in white. */
+.home.on-photo {
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --chip: #242424;
+  --ink: #f2f2f2;
+  --muted: #9a9a9a;
+  --muted2: #bdbdbd;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: #3a3a3a;
+  --sel: #f2f2f2;
+  --sel-soft: rgba(255, 255, 255, 0.07);
+  --off: #2a2a2a;
+  color: var(--ink);
+}
+:root .home.on-photo .clock,
+:root .home.on-photo .clock-sub,
+:root .home.on-photo .welcome-sub,
+:root .home.on-photo .clock-ampm {
+  color: var(--ink);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
