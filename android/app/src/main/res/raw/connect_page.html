@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- The page a phone gets after scanning the QR code in Ale TV (Settings > Widgets > Connect).
+     Served by the TV itself (PhotoInbox.java); each step goes to Connections.java on the TV. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Connect to Ale TV</title>
+<style>
+  :root { color-scheme: dark; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.45 -apple-system, system-ui, sans-serif; background: #0b0b0b; color: #f2f2f2; }
+  main { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 15px; font-weight: 600; color: #9a9a9a; margin: 24px 0 10px; }
+  p { color: #9a9a9a; margin: 0 0 22px; }
+  .brands { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .brand { display: block; width: 100%; padding: 14px; border-radius: 14px; background: #161616; border: 2px solid #242424; color: #f2f2f2; text-align: left; font: inherit; cursor: pointer; }
+  .brand b { display: block; font-size: 17px; }
+  .brand small { color: #9a9a9a; }
+  .brand.on { border-color: #f2f2f2; }
+  .brand:disabled { opacity: 0.45; cursor: default; }
+  .form { margin-top: 18px; padding: 16px; border-radius: 14px; background: #161616; display: grid; gap: 12px; }
+  .form h3 { margin: 0; font-size: 19px; }
+  .form .note { margin: 0; font-size: 14px; color: #9a9a9a; }
+  label { display: grid; gap: 6px; font-size: 14px; color: #bdbdbd; }
+  input { box-sizing: border-box; width: 100%; padding: 13px 12px; border: 1px solid #2a2a2a; border-radius: 10px; background: #0b0b0b; color: #f2f2f2; font: 17px system-ui, sans-serif; }
+  .go { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: #f2f2f2; color: #0b0b0b; font: 600 18px system-ui, sans-serif; }
+  .go:disabled { opacity: 0.5; }
+  .msg { margin: 0; font-size: 15px; color: #bdbdbd; }
+  .msg.ok { color: #3bc47a; }
+  .msg.bad { color: #f2786b; }
+  .msg a { color: #f2f2f2; font-weight: 600; }
+  #mine { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  #mine li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #161616; }
+  #mine li span { flex: 1; min-width: 0; }
+  #mine li small { display: block; color: #9a9a9a; overflow: hidden; text-overflow: ellipsis; }
+  #mine li button { padding: 9px 14px; border: 0; border-radius: 10px; background: #2a2a2a; color: #f2f2f2; font: 600 14px system-ui, sans-serif; }
+  body[data-state="expired"] main > :not(.expired) { display: none; }
+  .expired { display: none; }
+  body[data-state="expired"] .expired { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <div class="expired">
+    <h1>Scan the code again</h1>
+    <p>This link has run out. Open Settings › Widgets on the TV, pick the widget, choose Connect and scan the new code.</p>
+  </div>
+  <h1 id="title">Connect to Ale TV</h1>
+  <p>Sign in here and the widget on your TV fills in. This page only works on your home Wi-Fi.</p>
+  <section id="mineBox" hidden>
+    <h2>Connected</h2>
+    <ul id="mine"></ul>
+  </section>
+  <h2 id="pickLabel">Choose yours</h2>
+  <div class="brands" id="brands"><p>Loading…</p></div>
+  <form class="form" id="form" hidden autocomplete="on">
+    <h3 id="formTitle"></h3>
+    <p class="note" id="formNote"></p>
+    <div id="fields"></div>
+    <label id="codeBox" hidden>Code
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" />
+    </label>
+    <button class="go" id="go" type="submit">Sign in</button>
+    <p class="msg" id="msg"></p>
+  </form>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get('c') || '';
+  const kind = q.get('k') || '';
+  const NAMES = { cameras: 'cameras', car: 'your car', energy: 'energy', climate: 'lights and climate', locks: 'locks and garage', network: 'your network', calendar: 'your calendar', deliveries: 'deliveries' };
+  const $ = (id) => document.getElementById(id);
+  let brand = null;
+  let step = 'start';
+
+  if (NAMES[kind]) $('title').textContent = 'Connect ' + NAMES[kind];
+
+  async function call(body) {
+    try {
+      const r = await fetch('/connect?c=' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.status === 403) document.body.dataset.state = 'expired';
+      return await r.json();
+    } catch (e) {
+      return { status: 'error', message: "Couldn't reach the TV. Is this phone on the same Wi-Fi?" };
+    }
+  }
+
+  // Messages may carry a sign-in address (Tesla, Nest, Honeywell): make it a tappable link.
+  function say(text, tone) {
+    const msg = $('msg');
+    msg.textContent = '';
+    for (const part of String(text || '').split(/(https:\/\/\S+)/)) {
+      if (!/^https:\/\//.test(part)) msg.append(part);
+      else {
+        const url = part.replace(/[.,)]+$/, '');
+        msg.append(Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'Open the sign-in page' }), part.slice(url.length));
+      }
+    }
+    msg.className = 'msg' + (tone ? ' ' + tone : '');
+  }
+
+  async function load() {
+    const r = await call({ action: 'brands', kind });
+    if (r.status !== 'ok') {
+      $('brands').innerHTML = '';
+      $('brands').append(Object.assign(document.createElement('p'), { textContent: r.message }));
+      return;
+    }
+    const mine = $('mine');
+    mine.innerHTML = '';
+    for (const a of r.accounts) {
+      const li = document.createElement('li');
+      const text = document.createElement('span');
+      text.append(Object.assign(document.createElement('b'), { textContent: a.brandName }), Object.assign(document.createElement('small'), { textContent: a.label }));
+      const out = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove' });
+      out.onclick = async () => {
+        out.disabled = true;
+        await call({ action: 'remove', id: a.id });
+        load();
+      };
+      li.append(text, out);
+      mine.append(li);
+    }
+    $('mineBox').hidden = !r.accounts.length;
+    $('pickLabel').textContent = r.accounts.length ? 'Add another' : 'Choose yours';
+    const grid = $('brands');
+    grid.innerHTML = '';
+    if (!r.brands.length) grid.append(Object.assign(document.createElement('p'), { textContent: 'Nothing to connect here yet.' }));
+    for (const b of r.brands) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'brand' + (brand && brand.id === b.id ? ' on' : '');
+      btn.disabled = !b.ready;
+      btn.append(Object.assign(document.createElement('b'), { textContent: b.name }), Object.assign(document.createElement('small'), { textContent: b.ready ? (b.note && b.note.length < 40 ? b.note : 'Ready') : 'Coming soon' }));
+      btn.onclick = () => choose(b);
+      grid.append(btn);
+    }
+  }
+
+  function choose(b) {
+    brand = b;
+    step = 'start';
+    for (const el of document.querySelectorAll('.brand')) el.classList.toggle('on', el.firstChild.textContent === b.name);
+    $('formTitle').textContent = 'Sign in to ' + b.name;
+    $('formNote').textContent = b.note;
+    const fields = $('fields');
+    fields.innerHTML = '';
+    for (const f of b.fields) {
+      const label = document.createElement('label');
+      label.textContent = b.name + ' ' + f.label.toLowerCase();
+      const input = document.createElement('input');
+      input.name = f.name;
+      input.type = f.type;
+      if (f.type === 'email') input.autocomplete = 'username';
+      if (f.type === 'password') input.autocomplete = 'current-password';
+      label.append(input);
+      fields.append(label);
+    }
+    fields.hidden = false;
+    $('codeBox').hidden = true;
+    $('go').textContent = 'Sign in';
+    say('');
+    $('form').hidden = false;
+    const first = fields.querySelector('input');
+    if (first) first.focus();
+  }
+
+  $('form').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!brand) return;
+    const go = $('go');
+    go.disabled = true;
+    say(step === 'start' ? 'Signing in…' : 'Checking the code…');
+    let r;
+    if (step === 'start') {
+      const values = {};
+      for (const input of $('fields').querySelectorAll('input')) values[input.name] = input.value;
+      r = await call({ action: 'start', brand: brand.id, fields: values });
+    } else {
+      r = await call({ action: 'code', brand: brand.id, code: $('code').value });
+    }
+    go.disabled = false;
+    if (r.status === 'code') {
+      step = 'code';
+      $('fields').hidden = true;
+      $('codeBox').hidden = false;
+      $('code').value = '';
+      // a pasted address (after a sign-in page) needs the full keyboard, a texted code the number pad
+      $('code').inputMode = /https:\/\//.test(r.message || '') ? 'text' : 'numeric';
+      $('code').focus();
+      go.textContent = 'Check code';
+      say(r.message);
+      return;
+    }
+    if (r.status === 'ok') {
+      for (const input of $('form').querySelectorAll('input')) input.value = '';
+      $('form').hidden = true;
+      brand = null;
+      await load();
+      $('pickLabel').textContent = '✓ ' + r.message + ' It shows on your TV now.';
+      return;
+    }
+    say(r.message, 'bad');
+  };
+
+  load();
+</script>
+</body>
+</html>

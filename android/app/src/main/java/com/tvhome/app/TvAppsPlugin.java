@@ -558,11 +558,7 @@ public class TvAppsPlugin extends Plugin {
     public void startPhotoUpload(PluginCall call) {
         try {
             if (inbox == null) {
-                inbox = new PhotoInbox(getContext(), (kind) -> {
-                    JSObject e = new JSObject();
-                    e.put("kind", kind);
-                    notifyListeners("photosChanged", e);
-                });
+                inbox = newInbox();
             }
             String url = inbox.start();
             if (url == null) {
@@ -575,6 +571,90 @@ public class TvAppsPlugin extends Plugin {
         } catch (java.io.IOException e) {
             call.reject("Couldn't start the upload page", e);
         }
+    }
+
+    private PhotoInbox newInbox() {
+        return new PhotoInbox(getContext(), (kind) -> {
+            if ("connections".equals(kind)) {
+                notifyListeners("connectionsChanged", new JSObject());
+                return;
+            }
+            JSObject e = new JSObject();
+            e.put("kind", kind);
+            notifyListeners("photosChanged", e);
+        });
+    }
+
+    // ---- Accounts connected from a phone (Settings > Widgets > Connect), see Connections ----
+
+    /** Starts the phone page for connecting one kind of device: { kind } -> { url } (for the QR code). */
+    @PluginMethod
+    public void startConnect(PluginCall call) {
+        try {
+            if (inbox == null) inbox = newInbox();
+            String url = inbox.start();
+            if (url == null) {
+                call.reject("Not on Wi-Fi");
+                return;
+            }
+            String kind = call.getString("kind", "");
+            JSObject r = new JSObject();
+            r.put("url", url.replace("/?c=", "/connect?c=") + "&k=" + java.net.URLEncoder.encode(kind, "UTF-8"));
+            call.resolve(r);
+        } catch (java.io.IOException e) {
+            call.reject("Couldn't start the connect page", e);
+        }
+    }
+
+    /** The connected accounts, without their sign-ins: { accounts: [{ id, brand, brandName, kinds, label, added }] }. */
+    @PluginMethod
+    public void connections(PluginCall call) {
+        try {
+            JSObject r = new JSObject();
+            r.put("accounts", new JSArray(Connections.get(getContext()).accounts().toString()));
+            call.resolve(r);
+        } catch (org.json.JSONException e) {
+            call.reject("Couldn't read the connections", e);
+        }
+    }
+
+    /**
+     * The devices behind the widgets, from every connected account: { cameras, controls,
+     * thermostats, cars, events, energy, network, errors } (see Provider.Devices). { fresh: true }
+     * skips the short cache. Runs on its own thread: brands can take seconds to answer.
+     */
+    @PluginMethod
+    public void devices(PluginCall call) {
+        boolean fresh = Boolean.TRUE.equals(call.getBoolean("fresh", false));
+        new Thread(() -> {
+            try {
+                call.resolve(new JSObject(Connections.get(getContext()).devices(fresh).toString()));
+            } catch (Exception e) {
+                call.reject("Couldn't read the devices", e);
+            }
+        }, "tvhome-devices").start();
+    }
+
+    /** One safe action on one device: { account, action, id, value } -> the brand's answer (a snapshot: { jpeg }). */
+    @PluginMethod
+    public void deviceAction(PluginCall call) {
+        JSObject req = call.getData();
+        new Thread(() -> {
+            try {
+                call.resolve(new JSObject(Connections.get(getContext()).act(req).toString()));
+            } catch (Provider.ProviderError e) {
+                call.reject(e.getMessage());
+            } catch (Exception e) {
+                call.reject("That didn't work. Try again.", e);
+            }
+        }, "tvhome-device-action").start();
+    }
+
+    /** Forgets one account: { id }. */
+    @PluginMethod
+    public void disconnect(PluginCall call) {
+        if (Connections.get(getContext()).remove(call.getString("id", ""))) notifyListeners("connectionsChanged", new JSObject());
+        call.resolve();
     }
 
     @PluginMethod

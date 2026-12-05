@@ -188,3 +188,95 @@
   font-size: 18px;
   color: var(--muted);
 }
+
+/* Settings › Widgets: the layout choice, then every widget in one scrolling list */
+.set-free.wl {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+.wl-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.wl-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.wl-list {
+  max-height: 630px;
+  overflow: hidden;
+}
+.wl-row {
+  justify-content: flex-start;
+  min-height: 92px;
+}
+.wl-row .set-text {
+  flex: 1;
+}
+.wl-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--chip);
+  color: var(--muted);
+}
+.wl-icon.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.wl-spot {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(59, 196, 122, 0.16);
+  color: var(--ok);
+  font-size: 18px;
+  font-weight: 600;
+}
+.wl-off {
+  font-size: 18px;
+}
+/* a widget page's top: title on the left; on the right, show it on the shelf and where */
+.wl-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+.wl-head .d-head {
+  flex: 1;
+  min-width: 0;
+}
+.d-panel.wl-shelf {
+  flex: none;
+  width: 760px;
+}
+.d-panel.wl-shelf {
+  flex-direction: row;
+}
+.wl-shelf .d-row {
+  min-height: 76px;
+  padding: 10px 22px;
+}
+.wl-shelf .d-name,
+.wl-shelf .d-hint {
+  white-space: nowrap;
+}
+.wl-shelf > .d-row {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+.wl-shelf > .d-row + .d-row {
+  flex: none;
+  border-left: 1px solid var(--line);
+}

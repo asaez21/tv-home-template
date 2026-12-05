@@ -33,6 +33,10 @@
   flex-direction: column;
   gap: 12px;
 }
+.d-section.fill {
+  flex: 1;
+  min-height: 0;
+}
 .d-section h3 {
   margin: 0;
   font-size: 20px;
@@ -579,29 +583,32 @@ button.d-row:focus {
   background: linear-gradient(180deg, #2a3346, #1b2231);
 }
 
-/* screensaver previews */
+/* screensaver previews: the real screensaver (1920 x 1080), shrunk to the card's height and centred */
 .saver-prev {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: block;
   width: 100%;
   height: 200px;
   border-radius: 12px;
   overflow: hidden;
-  color: #fff;
+  background: #05070b;
 }
-.saver-prev.house {
-  background: radial-gradient(ellipse 60% 70% at 60% 60%, #1b2638, #070a12);
+.saver-prev-inner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform: scale(0.1852) translateX(-50%);
+  transform-origin: 0 0;
+  pointer-events: none;
 }
-.saver-prev.photos {
-  background: linear-gradient(135deg, #4a3b5e 0%, #b4533a 55%, #ffc56b 100%);
-  font-size: 17px;
-  font-weight: 600;
+.saver.still {
+  animation: none;
 }
-.saver-prev.clock {
-  background: #000;
-  color: #c3cbd8;
-  font-size: 64px;
-  font-weight: 600;
+/* the screensaver dims the house for a dark room; small, it would just look black */
+.saver.still .saver-house {
+  filter: brightness(0.85) saturate(0.9);
 }
 
 .d-chip.muted {

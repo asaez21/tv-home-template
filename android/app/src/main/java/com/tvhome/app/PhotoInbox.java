@@ -41,7 +41,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Photos sent from a phone (Settings › Appearance › Add photos).
+ * Photos sent from a phone (Settings › Appearance › Add photos), and accounts connected from a
+ * phone (Settings › Widgets › Connect: /connect, handled by Connections.java).
  *
  * While that screen is open, Ale TV answers on the home Wi-Fi at http://<this TV>:8790. The TV
  * shows a QR code with that address and a one-time code; the phone's browser gets a small page
@@ -141,6 +142,40 @@ final class PhotoInbox {
                 }
                 return;
             }
+            if ("GET".equals(method) && "/connect".equals(path)) {
+                send(out, allowed ? 200 : 403, "text/html; charset=utf-8", rawPage(R.raw.connect_page, allowed ? null : "expired"));
+                return;
+            }
+            if ("POST".equals(method) && "/connect".equals(path)) {
+                if (!allowed) {
+                    send(out, 403, "application/json", "{\"status\":\"error\",\"message\":\"Scan the code on the TV again.\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                int length;
+                try {
+                    length = Integer.parseInt(headers.getOrDefault("content-length", "-1"));
+                } catch (NumberFormatException e) {
+                    length = -1;
+                }
+                if (length <= 0 || length > 65536) {
+                    send(out, 413, "application/json", "{\"status\":\"error\",\"message\":\"That was too much.\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                org.json.JSONObject req;
+                try {
+                    req = new org.json.JSONObject(new String(readBody(in, length), StandardCharsets.UTF_8));
+                } catch (org.json.JSONException e) {
+                    send(out, 400, "application/json", "{\"status\":\"error\",\"message\":\"Scan the code on the TV again.\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                // signing in can take several seconds (several calls to the brand)
+                sock.setSoTimeout(60000);
+                boolean[] changed = { false };
+                org.json.JSONObject res = Connections.get(context).handle(req, changed);
+                send(out, 200, "application/json", res.toString().getBytes(StandardCharsets.UTF_8));
+                if (changed[0] && listener != null) listener.changed("connections");
+                return;
+            }
             if ("POST".equals(method) && "/upload".equals(path)) {
                 if (!allowed) {
                     send(out, 403, "application/json", "{\"error\":\"Scan the code on the TV again.\"}".getBytes(StandardCharsets.UTF_8));
@@ -221,7 +256,11 @@ final class PhotoInbox {
     }
 
     private byte[] page(String state) throws IOException {
-        try (InputStream in = context.getResources().openRawResource(R.raw.upload_page)) {
+        return rawPage(R.raw.upload_page, state);
+    }
+
+    private byte[] rawPage(int id, String state) throws IOException {
+        try (InputStream in = context.getResources().openRawResource(id)) {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
             int n;

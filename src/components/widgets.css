@@ -835,3 +835,221 @@
   display: flex;
   gap: 32px;
 }
+
+/* ---------- devices connected from a phone (DeviceWidgets.tsx) ---------- */
+
+/* camera feeds: the still picture fills the tile, the name sits in a dark foot */
+.feed-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feed-live,
+.feed-foot,
+.feed-time,
+.feed-wait {
+  z-index: 1;
+}
+.feed-live.off {
+  background: rgba(229, 72, 77, 0.85);
+}
+.feed-time {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.feed-wait {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64px;
+  text-align: center;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.feed.offline .feed-img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.feed.offline.scene-door,
+.feed.offline.scene-drive,
+.feed.offline.scene-yard,
+.feed.offline.scene-garage {
+  background: #22252b;
+}
+.feed-foot span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.widget.all-cams {
+  flex: 0 0 170px;
+}
+.all-cams-body {
+  gap: 6px;
+}
+.all-cams-body b {
+  font-size: 19px;
+}
+
+/* a light, lock, garage door, alarm (and the car's states) */
+.widget.ctl {
+  flex: 0 0 200px;
+}
+.ctl-body {
+  width: 100%;
+  gap: 4px;
+}
+.ctl-body .wf-disc {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
+}
+.wf-disc.on {
+  background: rgba(60, 179, 113, 0.28);
+  color: var(--ok);
+}
+.wf-disc.lit {
+  background: #f5b942;
+  color: #1c1405;
+}
+
+/* thermostat: − big target + */
+.widget.thermo {
+  flex: 0 0 340px;
+  cursor: default;
+}
+.widget.thermo:focus-within {
+  box-shadow: 0 0 0 2px var(--line2);
+}
+.thermo-mid {
+  align-items: center;
+  text-align: center;
+}
+.thermo-num {
+  font-size: 60px;
+  font-weight: 300;
+}
+.thermo .round-btn {
+  color: var(--ink);
+  background: rgba(127, 127, 127, 0.18);
+  transition: transform 0.15s ease-out;
+}
+.thermo .round-btn:focus {
+  transform: scale(1.08);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* the car */
+.widget.car-hero {
+  flex: 0 0 520px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.car-main {
+  gap: 22px;
+}
+.car-shape {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.car-pct {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.car-pct .wf-num {
+  font-size: 60px;
+  font-weight: 300;
+}
+.car-pct > span:nth-child(2) {
+  font-size: 26px;
+  margin-right: 12px;
+}
+.car-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 4px 0 6px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.25);
+  overflow: hidden;
+}
+.car-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.car-bar span.charging {
+  background: var(--ok);
+}
+.car-bar span.low {
+  background: var(--danger);
+}
+
+/* calendar */
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.cal-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+  font-size: 19px;
+}
+.cal-row b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-row .w-sub {
+  flex: none;
+  font-size: 16px;
+}
+.cal-when {
+  flex: none;
+  width: 200px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cal-one {
+  width: 100%;
+}
+.cal-one b.wrap {
+  font-size: 21px;
+}
+
+/* energy */
+.energy-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.energy-num {
+  font-size: 26px !important;
+  font-variant-numeric: tabular-nums;
+}

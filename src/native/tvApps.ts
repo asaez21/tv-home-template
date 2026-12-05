@@ -47,8 +47,24 @@ interface TvAppsPlugin {
   removePhoto(options: { kind: PhotoKind; name: string }): Promise<void>;
   addListener(event: 'photosChanged', fn: (e: { kind: PhotoKind }) => void): Promise<{ remove: () => Promise<void> }>;
   addListener(event: 'updateProgress', fn: (e: { percent: number }) => void): Promise<{ remove: () => Promise<void> }>;
+  addListener(event: 'connectionsChanged', fn: () => void): Promise<{ remove: () => Promise<void> }>;
+  startConnect(options: { kind: string }): Promise<{ url: string }>;
+  connections(): Promise<{ accounts: ConnectedAccount[] }>;
+  disconnect(options: { id: string }): Promise<void>;
+  devices(options: { fresh?: boolean }): Promise<Partial<import('./devices').Devices>>;
+  deviceAction(options: { account: string; id: string; action: string; value?: number }): Promise<{ jpeg?: string }>;
   housePictures(): Promise<Partial<Record<'sunny' | 'rain' | 'snow', string>>>;
   installUpdate(options: { url: string; size?: number }): Promise<{ needsPermission?: boolean }>;
+}
+
+/** An account connected from a phone (Settings › Widgets › Connect). Its sign-in stays on the TV's side. */
+export interface ConnectedAccount {
+  id: string;
+  brand: string;
+  brandName: string;
+  kinds: string[];
+  label: string;
+  added: number;
 }
 
 /** Something to watch from the Inputs button: an HDMI port, or an app's live channels. */

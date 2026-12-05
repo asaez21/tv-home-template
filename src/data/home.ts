@@ -49,7 +49,7 @@ export const DEVICE_KINDS: DeviceKind[] = [
   { id: 'locks', name: 'Locks & alarm', examples: 'Smart locks, alarms', icon: 'lock' },
   { id: 'network', name: 'Network', examples: 'Wi-Fi routers, mesh', icon: 'wifi' },
   { id: 'calendar', name: 'Calendar', examples: 'Family calendars', icon: 'calendar' },
-  { id: 'markets', name: 'Markets', examples: 'Watchlists', icon: 'chart' }
+  { id: 'deliveries', name: 'Deliveries', examples: 'Package tracking', icon: 'box' }
 ];
 
 export const AVATAR_COLORS = ['#3D6FA8', '#2F7A5B', '#B4533A', '#7A5BB4', '#A8772A', '#4F5B6E'];

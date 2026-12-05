@@ -82,13 +82,13 @@ export const SETUP: Record<string, { label: string; icon: IconName; kind: string
   controls: { label: 'Home', icon: 'bulb', kind: 'climate', what: 'lights, locks and thermostat' },
   energy: { label: 'Energy', icon: 'bolt', kind: 'energy', what: 'solar and home battery' },
   calendar: { label: 'Calendar', icon: 'calendar', kind: 'calendar', what: 'your family calendar' },
-  deliveries: { label: 'Deliveries', icon: 'box', kind: 'cameras', what: 'package tracking' }
+  deliveries: { label: 'Deliveries', icon: 'box', kind: 'deliveries', what: 'package tracking' }
 };
 
 export function SetupCard({ id, onOpen }: { id: string; onOpen: ShelfProps['onOpen'] }) {
   const s = SETUP[id];
   return (
-    <Tile id={id} label={s.label} pill="Not set up" tint={['#6b7280', '#4a5568']} className="setup" onClick={() => onOpen('device', s.kind)}>
+    <Tile id={id} label={s.label} pill="Not set up" tint={['#6b7280', '#4a5568']} className="setup" onClick={() => onOpen('widget', id)}>
       <span className="wf-setup">
         <span className="wf-disc">
           <Icon name={s.icon} size={30} width={1.8} />

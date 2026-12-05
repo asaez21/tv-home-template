@@ -64,9 +64,9 @@ function usePosters(prefs: Prefs): RecCard[] {
   return real.length ? real : isNativeTv ? [] : sampleCards(apps);
 }
 
-function Slideshow({ prefs }: { prefs: Prefs }) {
+function Slideshow({ prefs, still }: { prefs: Prefs; still?: boolean }) {
   const posters = usePosters(prefs);
-  const n = useTick(PHOTO_EVERY);
+  const n = useTick(still ? 3_600_000 : PHOTO_EVERY);
   if (!posters.length) return <House view="overhead" />;
   const i = n % posters.length;
   return (
@@ -87,32 +87,31 @@ function Slideshow({ prefs }: { prefs: Prefs }) {
   );
 }
 
-/** Shown after the TV has been idle for a while (Settings › Display › Screensaver). Any key closes it. */
-export function Screensaver({ prefs }: { prefs: Prefs }) {
+/**
+ * Shown after the TV has been idle for a while (Settings › Display › Screensaver). Any key closes it.
+ * `still`: a small, unmoving copy for the choices in Settings (no slideshow, the time in the middle).
+ */
+export function Screensaver({ prefs, still = false }: { prefs: Prefs; still?: boolean }) {
   const { style, showTime } = prefs.saver;
-  const spot = SPOTS[useTick(MOVE_EVERY) % SPOTS.length];
+  const moved = SPOTS[useTick(still ? 3_600_000 : MOVE_EVERY) % SPOTS.length];
+  const spot = still ? SPOTS[4] : moved;
   const wx = useWeather(prefs.weather.place, prefs.weather.unit);
-  const { photos, wallpaper, onPhoto, reel } = useBackdrop(prefs.house);
+  const { reel } = useBackdrop(prefs.house);
   return (
-    <div className={`saver saver-${style}`} role="dialog" aria-label="Screensaver">
-      {/* 'house' is whatever Home shows (Settings › Appearance): the house, Photo reel or Wallpaper */}
-      {style === 'house' &&
-        (onPhoto ? (
-          <div className={wallpaper === undefined ? 'saver-house saver-pics saver-reel' : 'saver-house saver-pics'}>
-            <PhotoBackdrop photos={photos} wallpaper={wallpaper} seconds={prefs.house.reelSeconds} />
-          </div>
-        ) : (
-          <div className="saver-house">
-            <House view={prefs.house.view} fade={false} kind={wx?.kind} sky={prefs.house.sky} />
-          </div>
-        ))}
+    <div className={`saver saver-is-${style}${still ? ' still' : ''}`} role={still ? undefined : 'dialog'} aria-label={still ? undefined : 'Screensaver'} aria-hidden={still || undefined}>
+      {/* 'house': always the picture of the house (photos have their own style) */}
+      {style === 'house' && (
+        <div className="saver-house">
+          <House view={prefs.house.view} fade={false} kind={wx?.kind} sky={prefs.house.sky} fx={!still} />
+        </div>
+      )}
       {style === 'photos' &&
         (reel.length ? (
           <div className="saver-house saver-pics saver-reel">
-            <PhotoBackdrop photos={reel} seconds={prefs.house.reelSeconds} />
+            <PhotoBackdrop photos={reel} seconds={prefs.house.reelSeconds} still={still} />
           </div>
         ) : (
-          <Slideshow prefs={prefs} />
+          <Slideshow prefs={prefs} still={still} />
         ))}
       {style === 'clock' ? (
         <div className="saver-spot" style={spot}>

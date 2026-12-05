@@ -4,11 +4,12 @@ import { LEAGUES, NEWS_SOURCES, fetchQuote, fetchTeams, formatPrice, symbolLabel
 import { focusEl } from '../../nav/remote';
 import { showKeyboard } from '../../native/tvApps';
 import type { PageProps } from './types';
-import { Button, DetailHeader, Panel, Pills, Section } from './ui';
+import { WidgetHeader } from './WidgetsHub';
+import { Button, Panel, Pills, Section } from './ui';
 
 /* ---------- Sports ---------- */
 
-/** Settings › Home screen › Sports: the leagues to follow and your favourite teams (shown first). */
+/** Settings › Widgets › Sports: the leagues to follow and your favourite teams (shown first). */
 export function SportsPage({ prefs, update }: PageProps) {
   const { leagues, teams } = prefs.sports;
   const set = (patch: Partial<typeof prefs.sports>) => update((p) => ({ ...p, sports: { ...p.sports, ...patch } }));
@@ -38,7 +39,7 @@ export function SportsPage({ prefs, update }: PageProps) {
 
   return (
     <div className="detail">
-      <DetailHeader crumb="Home screen" title="Sports" desc="Live scores on your home screen. Your teams' games come first." />
+      <WidgetHeader id="sports" title="Sports" desc="Live scores on your home screen. Your teams' games come first." prefs={prefs} update={update} />
       <Section label="Leagues to follow">
         <div className="d-grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
           {LEAGUES.map((l) => (
@@ -63,9 +64,9 @@ export function SportsPage({ prefs, update }: PageProps) {
           <p className="d-note">No favourite teams yet. Pick some below.</p>
         )}
       </Section>
-      <Section label="Add a team">
+      <Section label="Add a team" fill>
         <Pills label="League" options={LEAGUES.map((l) => ({ value: l.id, label: l.name }))} value={browse} onChange={setBrowse} />
-        <div className="d-scroll" data-scroll-y style={{ height: 300 }}>
+        <div className="d-scroll" data-scroll-y style={{ flex: 1, minHeight: 120 }}>
           {failed && <p className="d-note">Couldn't load the teams. Check the TV's internet connection.</p>}
           {!list && !failed && <p className="d-note">Loading teams…</p>}
           {list && (
@@ -90,7 +91,7 @@ export function SportsPage({ prefs, update }: PageProps) {
 const POPULAR = ['^GSPC', '^IXIC', '^DJI', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'BTC-USD', 'ETH-USD'];
 const MAX_SYMBOLS = 8;
 
-/** Settings › Home screen › Markets: the watchlist. */
+/** Settings › Widgets › Markets: the watchlist. */
 export function MarketsPage({ prefs, update }: PageProps) {
   const symbols = prefs.markets.symbols;
   const setSymbols = (list: string[]) => update((p) => ({ ...p, markets: { symbols: list } }));
@@ -123,7 +124,7 @@ export function MarketsPage({ prefs, update }: PageProps) {
 
   return (
     <div className="detail">
-      <DetailHeader crumb="Home screen" title="Markets" desc={`Your watchlist (up to ${MAX_SYMBOLS}). The first three show on the Markets widget.`} />
+      <WidgetHeader id="markets" title="Markets" desc={`Your watchlist (up to ${MAX_SYMBOLS}). The first three show on the Markets widget.`} prefs={prefs} update={update} />
       <Section label="Popular">
         <div className="d-chips">
           {POPULAR.map((s) => (
@@ -184,13 +185,13 @@ export function MarketsPage({ prefs, update }: PageProps) {
 
 /* ---------- Headlines ---------- */
 
-/** Settings › Home screen › Headlines: where the news comes from. */
+/** Settings › Widgets › Headlines: where the news comes from. */
 export function NewsPage({ prefs, update }: PageProps) {
   const source = prefs.news.source;
   const { data, failed } = useHeadlines(source);
   return (
     <div className="detail">
-      <DetailHeader crumb="Home screen" title="Headlines" desc="Top stories on your home screen, changing every few seconds." />
+      <WidgetHeader id="headlines" title="Headlines" desc="Top stories on your home screen, changing every few seconds." prefs={prefs} update={update} />
       <Section label="News source">
         <Pills label="News source" options={NEWS_SOURCES.map((s) => ({ value: s.value, label: s.label }))} value={source} onChange={(v) => update((p) => ({ ...p, news: { source: v } }))} />
       </Section>

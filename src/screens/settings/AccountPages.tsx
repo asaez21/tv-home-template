@@ -4,13 +4,47 @@ import { AVATAR_COLORS, DEVICE_KINDS } from '../../data/home';
 import { focusFirst } from '../../nav/remote';
 import { formatMinutes, newPairCode, type Profile } from '../../state/prefs';
 import type { PageProps } from './types';
-import { Button, DetailHeader, InfoRow, Panel, QrSpot, Section, StepperRow, ToggleRow } from './ui';
+import { Button, DetailHeader, InfoRow, Panel, QrCode, QrSpot, Section, StepperRow, ToggleRow } from './ui';
+import { accountsFor, disconnectAccount, startConnect, stopConnect, useConnections } from '../../native/connections';
+import { isNativeTv, type ConnectedAccount } from '../../native/tvApps';
+
+/** The accounts connected for one kind of device, each with Disconnect. */
+export function AccountList({ accounts }: { accounts: ConnectedAccount[] }) {
+  return (
+    <Panel>
+      {accounts.map((a) => (
+        <InfoRow key={a.id} name={a.brandName} hint={a.label}>
+          <Button onClick={() => disconnectAccount(a.id)}>
+            <Icon name="unlink" size={20} />
+            Disconnect
+          </Button>
+        </InfoRow>
+      ))}
+    </Panel>
+  );
+}
 
 export function DevicePage({ arg, open }: PageProps) {
   const kind = DEVICE_KINDS.find((k) => k.id === arg) ?? DEVICE_KINDS[0];
+  const accounts = accountsFor(useConnections(), kind.id);
+  if (accounts.length)
+    return (
+      <div className="detail">
+        <DetailHeader crumb="Widgets" title={kind.name} desc={`${accounts.length} connected. ${kind.examples}.`} />
+        <Section label="Connected">
+          <AccountList accounts={accounts} />
+        </Section>
+        <div className="d-actions">
+          <Button onClick={() => open('addDevice', kind.id)}>
+            <Icon name="plus" size={22} />
+            Connect another
+          </Button>
+        </div>
+      </div>
+    );
   return (
     <div className="detail">
-      <DetailHeader crumb="Connected devices" title={kind.name} desc={`Nothing connected yet. ${kind.examples}.`} />
+      <DetailHeader crumb="Widgets" title={kind.name} desc={`Nothing connected yet. ${kind.examples}.`} />
       <div className="empty-state">
         <span className="empty-icon">
           <Icon name={kind.icon} size={56} width={1.6} />
@@ -31,9 +65,30 @@ export function DevicePage({ arg, open }: PageProps) {
 export function AddDevicePage({ arg }: PageProps) {
   const [sel, setSel] = useState(() => Math.max(0, DEVICE_KINDS.findIndex((k) => k.id === arg)));
   const kind = DEVICE_KINDS[sel];
+  const accounts = accountsFor(useConnections(), kind.id);
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState('');
+
+  // the phone page for the chosen kind (same little server as Add photos); closed when you leave
+  useEffect(() => {
+    let alive = true;
+    setError('');
+    if (!isNativeTv) {
+      setUrl(`http://192.168.1.20:8790/connect?c=PREVIEW0&k=${kind.id}`);
+      return;
+    }
+    startConnect(kind.id)
+      .then((u) => alive && setUrl(u))
+      .catch((e: unknown) => alive && setError(e instanceof Error && e.message ? e.message : 'Couldn’t start'));
+    return () => {
+      alive = false;
+    };
+  }, [kind.id]);
+  useEffect(() => () => stopConnect(), []);
+
   return (
     <div className="detail">
-      <DetailHeader crumb="Connected devices" title="Add a device" desc="Choose what to connect. You'll sign in on your phone, never on the TV." />
+      <DetailHeader crumb="Widgets" title="Add a device" desc="Choose what to connect. You'll sign in on your phone, not with the remote." />
       <div className="d-grid" role="radiogroup" aria-label="Device type" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
         {DEVICE_KINDS.map((k, i) => (
           <button
@@ -56,17 +111,24 @@ export function AddDevicePage({ arg }: PageProps) {
         ))}
       </div>
       <div className="d-panel" style={{ flexDirection: 'row', alignItems: 'center', gap: 40, padding: '24px 32px' }}>
-        <QrSpot size={200} />
+        {url ? <QrCode value={url} size={200} /> : <QrSpot size={200} />}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={{ fontSize: 34, fontWeight: 500 }}>Connect {kind.name.toLowerCase()}</span>
           <span className="d-hint" style={{ fontSize: 21, maxWidth: 640 }}>
-            Scan the code with your phone to sign in to your {kind.name.toLowerCase()} account. When you approve access, it appears here.
+            {error
+              ? `Couldn't open the phone page: ${error}. The TV needs to be on Wi-Fi.`
+              : `Scan the code with your phone, pick your brand and sign in. It appears here when you're done. Your phone needs to be on the same Wi-Fi as the TV.`}
           </span>
           <span className="d-hint" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Icon name="lock" size={20} /> Your password stays on your phone. The TV never sees it.
+            <Icon name="lock" size={20} /> Your password is used once to sign in and is never saved on the TV.
           </span>
         </div>
       </div>
+      {accounts.length > 0 && (
+        <Section label={`Connected · ${accounts.length}`}>
+          <AccountList accounts={accounts} />
+        </Section>
+      )}
     </div>
   );
 }

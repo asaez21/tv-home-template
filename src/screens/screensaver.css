@@ -83,7 +83,7 @@
   font-size: 24px;
   opacity: 0.8;
 }
-.saver-photos::after {
+.saver-is-photos::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -132,6 +132,6 @@
   align-items: center;
   gap: 8px;
 }
-.saver-clock-only .saver-time {
+.saver-is-clock .saver-time {
   opacity: 0.85;
 }

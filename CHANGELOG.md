@@ -3,6 +3,20 @@
 Every release on `main`, newest first. Version numbers: bug fix = last number,
 new feature = middle number, big change = first number (see README › Versions).
 
+## 1.2.0 — 2026-12-04
+
+- Settings › Widgets: every widget in one scrolling list. Each has its own page to put it on the
+  shelf, move it, and connect what it needs.
+- Connect devices from your phone: scan the code on the TV, pick the brand and sign in. Works
+  with Ring, Reolink, Alarm.com, Kwikset, Aladdin Connect, Honeywell Home, Google Nest, Tesla,
+  Philips Hue, UniFi and calendar links (Google, iCloud, Outlook). The TV only does safe things:
+  lock, close, lights and the thermostat, never unlock, open or disarm.
+- The cameras, home controls, car, calendar, energy and router widgets show your real devices.
+  Device code adapted from Mantel by Felix Jimenez (Apache 2.0), with his permission; see NOTICE.
+- Settings › Display › Screensaver: the three choices show the real screensaver instead of
+  breaking out of their cards. "Home screen picture" is now "Your house" and always shows the
+  house; the house screensaver is no longer dimmed twice.
+
 ## 1.1.0 — 2026-12-03
 
 - Renamed Ale TV, with its own logo: the A drawn as a house with a lit window. It's on the

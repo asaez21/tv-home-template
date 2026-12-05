@@ -158,3 +158,15 @@ asks of the TV (apps, inputs, recommendations, photos) goes through one file,
 Live data comes from free, keyless sources: weather and air quality from
 [Open-Meteo](https://open-meteo.com), scores from ESPN's public scoreboard, markets from
 Yahoo Finance charts, internet speed from Cloudflare.
+
+Cameras, car, locks and the other device widgets are connected from your phone: the TV shows a
+QR code, the phone opens a small page the TV serves on your Wi-Fi, and you sign in there.
+Passwords are used once and never saved; only each service's sign-in stays on the TV, in the
+app's private storage (`Connections.java`). Ring works today; more brands follow.
+
+## Credits
+
+The device connections (Ring, Reolink, Alarm.com, Kwikset, Aladdin Connect, Honeywell Home,
+Google Nest, Tesla and UniFi) are adapted from [Mantel](https://github.com/fjimenez77/mantel-tv-dashboard)
+by Felix Jimenez (Apache 2.0), with his permission. See [NOTICE](NOTICE). Connecting a Tesla needs
+your own Tesla developer app: see [docs/TESLA.md](docs/TESLA.md).

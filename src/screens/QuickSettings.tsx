@@ -5,6 +5,7 @@ import { focusFirst } from '../nav/remote';
 import type { Prefs } from '../state/prefs';
 import type { PageId } from './settings/types';
 import { useUpdate } from '../native/update';
+import { ABOUT_CATEGORY, WIDGETS_CATEGORY } from '../data/settings';
 import './quick.css';
 
 interface Props {
@@ -15,12 +16,12 @@ interface Props {
 }
 
 const TOGGLES: { key: string; name: string; hint: string }[] = [
-  { key: 'screensaver', name: 'Screensaver', hint: 'Home screen picture after 10 min idle' }
+  { key: 'screensaver', name: 'Screensaver', hint: 'Your house, photos or a clock when idle' }
 ];
 
-const LINKS: { name: string; hint: string; icon: IconName; category: number; page: PageId }[] = [
-  { name: 'Edit home screen', hint: 'Widgets, apps and clock', icon: 'edit', category: 0, page: 'widgets' },
-  { name: 'TV settings', hint: "Opens your TV's own menu", icon: 'display', category: 3, page: 'about' }
+const LINKS: { name: string; hint: string; icon: IconName; category: number; page?: PageId }[] = [
+  { name: 'Edit widgets', hint: 'What shows on the shelf', icon: 'edit', category: WIDGETS_CATEGORY },
+  { name: 'TV settings', hint: "Opens your TV's own menu", icon: 'display', category: ABOUT_CATEGORY, page: 'about' }
 ];
 
 export function QuickSettings({ prefs, onToggle, onToggleTheme, onAllSettings }: Props) {
@@ -66,7 +67,7 @@ export function QuickSettings({ prefs, onToggle, onToggleTheme, onAllSettings }:
 
         <div className="quick-list">
           {(upd.step === 'available' || upd.step === 'permission') && (
-            <button className="quick-row link" type="button" data-nav onClick={() => onAllSettings(3, 'about')}>
+            <button className="quick-row link" type="button" data-nav onClick={() => onAllSettings(ABOUT_CATEGORY, 'about')}>
               <span className="quick-icon"><Icon name="download" /></span>
               <span className="quick-text">
                 <span className="quick-name">Update to {upd.update.version}</span>

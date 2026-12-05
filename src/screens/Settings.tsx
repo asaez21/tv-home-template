@@ -5,17 +5,18 @@ import { formatClock, useNow } from '../hooks/useNow';
 import { focusFirst } from '../nav/remote';
 import type { Prefs, Theme, Update } from '../state/prefs';
 import { AddDevicePage, DevicePage, PairingPage, ProfilesPage, UnpairDialog } from './settings/AccountPages';
-import { ClockPage, OrderPage, WidgetsPage } from './settings/HomeScreenPages';
+import { ClockPage, OrderPage } from './settings/HomeScreenPages';
 import { HouseOptions, HousePage, PhotosPage, RescanPage, RoomsPage } from './settings/MyHomePages';
 import { AboutPage, PopupsPage, ScreensaverPage } from './settings/OtherPages';
 import { WeatherPage } from './settings/WeatherPage';
+import { WidgetList, WidgetPage } from './settings/WidgetsHub';
 import { MarketsPage, NewsPage, SportsPage } from './settings/WidgetPages';
 import type { Detail, PageId, PageProps } from './settings/types';
 import './settings.css';
 import './settings/detail.css';
 
 const PAGES: Record<Exclude<PageId, 'unpair'>, ComponentType<PageProps>> = {
-  widgets: WidgetsPage,
+  widget: WidgetPage,
   order: OrderPage,
   clock: ClockPage,
   weather: WeatherPage,
@@ -86,6 +87,12 @@ export function Settings(props: Props) {
     if (!('page' in row) || !row.page) return;
     if (!page) lastRow.current = row.name;
     props.onOpen({ page: row.page, arg: row.arg });
+  };
+
+  // a row in a list drawn by the category itself (Widgets): back on it when the page closes
+  const openFrom = (rowName: string, p: PageId, arg?: string) => {
+    if (!page) lastRow.current = rowName;
+    props.onOpen({ page: p, arg });
   };
 
   // Left from the options always returns to the open category.
@@ -208,7 +215,11 @@ export function Settings(props: Props) {
               <h2>{cat.name}</h2>
               <p className="set-desc">{cat.desc}</p>
             </div>
-            {cat.content === 'house' ? (
+            {cat.content === 'widgets' ? (
+              <div className="set-free wl" ref={panelRef} data-nav-group>
+                <WidgetList prefs={prefs} update={props.update} openFrom={openFrom} />
+              </div>
+            ) : cat.content === 'house' ? (
               <div className="set-free" ref={panelRef} data-nav-group>
                 <HouseOptions prefs={prefs} update={props.update} open={(p, arg) => props.onOpen({ page: p, arg })} />
               </div>

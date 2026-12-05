@@ -1,0 +1,22 @@
+Ale TV
+
+Parts of Ale TV are adapted from other projects. Each keeps its own license.
+
+* Mantel — TV home dashboard
+  Copyright © 2026 Felix Jimenez (@fjimenez77), https://github.com/fjimenez77/mantel-tv-dashboard
+  Licensed under the Apache License, Version 2.0 (licenses/Apache-2.0.txt).
+  Used with his permission. Adapted (changed to fit Ale TV) in:
+    android/app/src/main/java/com/tvhome/app/Http.java      — from android/src/com/mantel/tv/Http.java
+    android/app/src/main/java/com/tvhome/app/RingWeb.java   — from android/src/com/mantel/tv/RingWeb.java
+    android/app/src/main/java/com/tvhome/app/ProviderRing.java     — from HomeScreen/js/cams.js and Overlay.java
+    android/app/src/main/java/com/tvhome/app/ProviderReolink.java  — from HomeScreen/js/cams.js and Overlay.java
+    android/app/src/main/java/com/tvhome/app/ProviderAlarmCom.java — from android/src/com/mantel/tv/Providers.java and Server.java
+    android/app/src/main/java/com/tvhome/app/ProviderKwikset.java  — from HomeScreen/js/kwikset.js
+    android/app/src/main/java/com/tvhome/app/ProviderAladdin.java  — from android/src/com/mantel/tv/Providers.java
+    android/app/src/main/java/com/tvhome/app/ProviderResideo.java  — from Mantel's thermostat code
+    android/app/src/main/java/com/tvhome/app/ProviderNest.java     — from Mantel's thermostat code
+    android/app/src/main/java/com/tvhome/app/ProviderTesla.java    — from HomeScreen/js/tesla.js
+    android/app/src/main/java/com/tvhome/app/ProviderUnifi.java    — from HomeScreen-service/providers.js and NetScan.java
+    docs/TESLA.md                                            — from tesla-kit/README.md
+  Mantel's Ring sign-in is itself based on dgreif/ring (MIT), https://github.com/dgreif/ring,
+  and its Kwikset details on aiokwikset by explosivo22, https://github.com/explosivo22/aiokwikset.

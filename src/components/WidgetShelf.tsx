@@ -6,14 +6,13 @@ import type { ShelfLayout } from '../state/prefs';
 import { Icon } from './Icon';
 import { Bars, SETUP, SKY, SetupCard, Tile, connectionText, useSpeed, type PillTone, type ShelfProps } from './widgetParts';
 import { WeatherIcon } from './WeatherIcon';
+import { CalendarCard, CamerasCard, CarCard, ControlsCard, EnergyCard } from './DeviceWidgets';
 import { CamerasShelf, CarShelf, ControlsShelf, MarketsShelf, NetworkShelf, WeatherShelf } from './ShelfLayouts';
 import './widgets.css';
 
 const Sub = ({ children }: { children: ReactNode }) => <span className="w-sub">{children}</span>;
 
 const Waiting = ({ failed, what }: { failed: boolean; what: string }) => <Sub>{failed ? `Couldn't load ${what}. Trying again soon.` : 'Loading…'}</Sub>;
-
-/* ---------- devices you connect from your phone ---------- */
 
 /* ---------- free live data ---------- */
 
@@ -287,8 +286,17 @@ function NetworkCard() {
 
 function WidgetCard(props: { id: string } & ShelfProps) {
   const { id } = props;
-  if (SETUP[id]) return <SetupCard id={id} onOpen={props.onOpen} />;
   switch (id) {
+    case 'cameras':
+      return <CamerasCard {...props} />;
+    case 'controls':
+      return <ControlsCard {...props} />;
+    case 'car':
+      return <CarCard {...props} />;
+    case 'energy':
+      return <EnergyCard {...props} />;
+    case 'calendar':
+      return <CalendarCard {...props} />;
     case 'weather':
       return <WeatherCard {...props} />;
     case 'air':
@@ -302,7 +310,7 @@ function WidgetCard(props: { id: string } & ShelfProps) {
     case 'network':
       return <NetworkCard />;
     default:
-      return null;
+      return SETUP[id] ? <SetupCard id={id} onOpen={props.onOpen} /> : null;
   }
 }
 

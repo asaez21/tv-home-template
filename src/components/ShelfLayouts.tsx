@@ -1,41 +1,20 @@
 import type { ReactNode } from 'react';
 import { formatPrice, symbolLabel, useQuotes, type Quote } from '../data/live';
 import { useNetworkInfo } from '../native/tvApps';
-import { Icon, type IconName } from './Icon';
+import { CalendarCard, RouterTile } from './DeviceWidgets';
+import { Icon } from './Icon';
 import { WeatherIcon } from './WeatherIcon';
-import { Bars, SKY, SetupCard, Tile, connectionText, useSpeed, type ShelfProps } from './widgetParts';
+import { Bars, SKY, Tile, connectionText, useSpeed, type ShelfProps } from './widgetParts';
 
 // Single-topic shelf layouts (from the design canvas), in the same tile look as the mixed shelf.
-// Weather, markets and the internet are live; cameras, home controls and the car wait for you
-// to connect them from your phone.
+// Weather, markets and the internet are live; cameras, home controls, the car, the calendar and
+// the router come from accounts connected from a phone.
 
 const Sub = ({ children }: { children: ReactNode }) => <span className="w-sub">{children}</span>;
-const GREY: [string, string] = ['#6b7280', '#4a5568'];
 
-/* ---------- devices not connected yet ---------- */
+/* ---------- devices connected from a phone: DeviceWidgets.tsx ---------- */
 
-function NotSetUp({ icon, title, what, kind, onOpen }: { icon: IconName; title: string; what: string; kind: string; onOpen: ShelfProps['onOpen'] }) {
-  return (
-    <div className="shelf-row">
-      <Tile id={kind} label={title} pill="Not set up" tint={GREY} className="wide" onClick={() => onOpen('device', kind)}>
-        <span className="wf-main" style={{ gap: 24 }}>
-          <span className="wf-disc big">
-            <Icon name={icon} size={40} width={1.6} />
-          </span>
-          <span className="wf-col wf-right">
-            <b className="wf-title">{title} aren't set up yet</b>
-            <Sub>Connect {what} from your phone app, then they show up here.</Sub>
-          </span>
-          <Icon name="chevronRight" size={30} />
-        </span>
-      </Tile>
-    </div>
-  );
-}
-
-export const CamerasShelf = ({ onOpen }: ShelfProps) => <NotSetUp icon="camera" title="Cameras" what="your doorbell and cameras" kind="cameras" onOpen={onOpen} />;
-export const ControlsShelf = ({ onOpen }: ShelfProps) => <NotSetUp icon="bulb" title="Home controls" what="lights, locks and the thermostat" kind="climate" onOpen={onOpen} />;
-export const CarShelf = ({ onOpen }: ShelfProps) => <NotSetUp icon="car" title="Car controls" what="your car" kind="car" onOpen={onOpen} />;
+export { CamerasShelf, CarShelf, ControlsShelf } from './DeviceWidgets';
 
 /* ---------- Weather & calendar ---------- */
 
@@ -54,7 +33,7 @@ export function WeatherShelf({ weather, prefs, onOpen }: ShelfProps) {
             </span>
           </span>
         </Tile>
-        <SetupCard id="calendar" onOpen={onOpen} />
+        <CalendarCard prefs={prefs} weather={weather} onOpen={onOpen} wide />
       </div>
     );
   const today = weather.days[0];
@@ -92,7 +71,7 @@ export function WeatherShelf({ weather, prefs, onOpen }: ShelfProps) {
           </span>
         </span>
       </Tile>
-      <SetupCard id="calendar" onOpen={onOpen} />
+      <CalendarCard prefs={prefs} weather={weather} onOpen={onOpen} wide />
     </div>
   );
 }
@@ -168,7 +147,7 @@ export function MarketsShelf({ prefs, onOpen }: ShelfProps) {
 
 /* ---------- Network ---------- */
 
-export function NetworkShelf({ onOpen }: ShelfProps) {
+export function NetworkShelf({ prefs, onOpen }: ShelfProps) {
   const net = useNetworkInfo();
   const { speed, testing, test, failed } = useSpeed();
   const offline = net?.online === false;
@@ -212,17 +191,7 @@ export function NetworkShelf({ onOpen }: ShelfProps) {
           <Sub>{net?.type === 'wifi' ? 'Wi-Fi signal' : net?.type === 'ethernet' ? 'Ethernet' : ' '}</Sub>
         </span>
       </Tile>
-      <Tile id="router" label="Your router" pill="Not set up" tint={GREY} className="grow" onClick={() => onOpen('device', 'network')}>
-        <span className="wf-setup">
-          <span className="wf-disc">
-            <Icon name="wifi" size={30} width={1.8} />
-          </span>
-          <span className="wf-setup-text">
-            <b>Connect your router from your phone</b>
-            <Sub>See devices, turn on guest Wi-Fi and pause kids' internet.</Sub>
-          </span>
-        </span>
-      </Tile>
+      <RouterTile prefs={prefs} weather={null} onOpen={onOpen} />
     </div>
   );
 }

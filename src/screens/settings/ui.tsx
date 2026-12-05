@@ -15,9 +15,10 @@ export function DetailHeader({ crumb, title, desc }: { crumb: string; title: str
   );
 }
 
-export function Section({ label, children }: { label?: string; children: ReactNode }) {
+/** `fill`: takes the rest of the page's height (for a scrolling list at the bottom). */
+export function Section({ label, children, fill }: { label?: string; children: ReactNode; fill?: boolean }) {
   return (
-    <section className="d-section">
+    <section className={fill ? 'd-section fill' : 'd-section'}>
       {label && <h3>{label}</h3>}
       {children}
     </section>

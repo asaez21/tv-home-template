@@ -1,7 +1,7 @@
 import type { Prefs, Theme, Update } from '../../state/prefs';
 
 export type PageId =
-  | 'widgets'
+  | 'widget'
   | 'order'
   | 'clock'
   | 'weather'

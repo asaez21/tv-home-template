@@ -1,11 +1,10 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import { Icon } from '../../components/Icon';
 import { moveApp, resolveApps, type ResolvedApp } from '../../data/apps';
 import { isNativeTv, useInstalledApps } from '../../native/tvApps';
-import { MAX_WIDGETS, WIDGETS } from '../../data/home';
+import { WIDGETS } from '../../data/home';
 import type { ClockStyle, ShelfLayout } from '../../state/prefs';
 import type { PageProps } from './types';
-import { Button, DetailHeader, Panel, Pills, Section, ToggleRow } from './ui';
+import { DetailHeader, Panel, Section, ToggleRow } from './ui';
 
 const widgetName = (id: string) => WIDGETS.find((w) => w.id === id)?.name ?? id;
 
@@ -18,64 +17,6 @@ export const SHELF_LAYOUTS: { value: ShelfLayout; label: string }[] = [
   { value: 'markets', label: 'Markets' },
   { value: 'network', label: 'Network' }
 ];
-
-export function WidgetsPage({ prefs, update, open }: PageProps) {
-  const picked = prefs.widgets;
-  const toggleWidget = (id: string) =>
-    update((p) => {
-      if (p.widgets.includes(id)) return { ...p, widgets: p.widgets.filter((x) => x !== id) };
-      if (p.widgets.length >= MAX_WIDGETS) return p;
-      return { ...p, widgets: [...p.widgets, id] };
-    });
-
-  const mixed = prefs.shelfLayout === 'mixed';
-  return (
-    <div className="detail" style={{ gap: 22 }}>
-      <DetailHeader crumb="Home screen" title="Widgets" desc="What shows on the shelf under your apps." />
-      <Section label="Shelf layout">
-        <Pills
-          label="Shelf layout"
-          options={SHELF_LAYOUTS}
-          value={prefs.shelfLayout}
-          onChange={(v) => update((p) => ({ ...p, shelfLayout: v }))}
-        />
-      </Section>
-      <Section label={mixed ? `Your widgets · ${picked.length} of ${MAX_WIDGETS} chosen` : 'Your widgets · used with the Mixed layout'}>
-      <div className="d-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', opacity: mixed ? 1 : 0.5 }}>
-        {WIDGETS.map((w) => {
-          const idx = picked.indexOf(w.id);
-          const on = idx >= 0;
-          const full = !on && picked.length >= MAX_WIDGETS;
-          return (
-            <button
-              key={w.id}
-              type="button"
-              className={on ? 'd-card on' : 'd-card'}
-              style={{ height: 120, opacity: full ? 0.5 : 1 }}
-              data-nav
-              aria-pressed={on}
-              onClick={() => toggleWidget(w.id)}
-            >
-              <span style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                <Icon name={w.icon} size={32} width={1.8} />
-                <span className={on ? 'd-badge' : 'd-badge empty'}>{on ? idx + 1 : ''}</span>
-              </span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="d-card-title">{w.name}</span>
-                <span className="d-card-sub">{w.desc}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      </Section>
-      <div className="d-actions">
-        <span className="d-note">Shelf order: {picked.length ? picked.map(widgetName).join(', ') : 'none chosen'}</span>
-        <Button onClick={() => open('order')}>Change order</Button>
-      </div>
-    </div>
-  );
-}
 
 type ListKey = 'widgets' | 'appOrder';
 

@@ -1,7 +1,8 @@
 import { Icon } from '../../components/Icon';
 import { openTvSettings } from '../../native/tvApps';
 import { checkForUpdate, installUpdate, useUpdate, type UpdateState } from '../../native/update';
-import { formatMinutes, type Corner, type SaverStyle } from '../../state/prefs';
+import { formatMinutes, type Corner, type Prefs, type SaverStyle } from '../../state/prefs';
+import { Screensaver } from '../Screensaver';
 import type { PageProps } from './types';
 import { Button, DetailHeader, InfoRow, Panel, Pills, Section, StepperRow, ToggleRow } from './ui';
 
@@ -65,7 +66,7 @@ export function PopupsPage({ prefs, update }: PageProps) {
 }
 
 const SAVERS: { value: SaverStyle; label: string }[] = [
-  { value: 'house', label: 'Home screen picture' },
+  { value: 'house', label: 'Your house' },
   { value: 'photos', label: 'Family photos' },
   { value: 'clock', label: 'Clock only' }
 ];
@@ -76,19 +77,13 @@ const WAITS = [
   { value: 30, label: '30 min' }
 ];
 
-function SaverPreview({ style }: { style: SaverStyle }) {
-  if (style === 'photos') return <span className="saver-prev photos"><span>Your Photo reel, or posters from your apps until you add photos</span></span>;
-  if (style === 'clock') return <span className="saver-prev clock"><span>8:42</span></span>;
+/** The real screensaver for one style, shrunk to fit its choice (still: no slideshow or moving clock). */
+function SaverPreview({ prefs, style }: { prefs: Prefs; style: SaverStyle }) {
   return (
-    <span className="saver-prev house">
-      <svg width="100%" height="100%" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path d="M120 120l70-50 70 50v60H120z" fill="#1E2533" />
-        <path d="M110 122l80-58 80 58" fill="none" stroke="#2F343B" strokeWidth="10" strokeLinejoin="round" />
-        <rect x="140" y="130" width="26" height="22" rx="2" fill="#FFC56B" />
-        <rect x="214" y="130" width="26" height="22" rx="2" fill="#FFC56B" />
-        <rect x="180" y="146" width="20" height="34" fill="#2B3A55" />
-        <circle cx="300" cy="40" r="14" fill="#FFE3A3" opacity="0.8" />
-      </svg>
+    <span className="saver-prev">
+      <span className="saver-prev-inner">
+        <Screensaver prefs={{ ...prefs, saver: { ...prefs.saver, style } }} still />
+      </span>
     </span>
   );
 }
@@ -103,7 +98,7 @@ export function ScreensaverPage({ prefs, update, toggle }: PageProps) {
       <Panel>
         <ToggleRow name="Use the screensaver" on={on} onToggle={() => toggle('screensaver')} />
       </Panel>
-      <div className="d-grid" role="radiogroup" aria-label="Screensaver style" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', opacity: on ? 1 : 0.5 }}>
+      <div className="d-grid" role="radiogroup" aria-label="Screensaver style" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', opacity: on ? 1 : 0.7 }}>
         {SAVERS.map((o) => (
           <button
             key={o.value}
@@ -115,7 +110,7 @@ export function ScreensaverPage({ prefs, update, toggle }: PageProps) {
             data-nav
             onClick={() => set({ style: o.value })}
           >
-            <SaverPreview style={o.value} />
+            <SaverPreview prefs={prefs} style={o.value} />
             <span style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 22, fontWeight: 600 }}>
               <span className={s.style === o.value ? 'd-radio on' : 'd-radio'} />
               {o.label}

@@ -4,7 +4,8 @@ import { WeatherIcon } from '../../components/WeatherIcon';
 import { showKeyboard } from '../../native/tvApps';
 import { searchPlaces, useWeather, type Place, type TempUnit } from '../../data/weather';
 import type { PageProps } from './types';
-import { Button, DetailHeader, Panel, Pills, Section } from './ui';
+import { WidgetHeader } from './WidgetsHub';
+import { Button, Panel, Pills, Section } from './ui';
 
 const UNITS: { value: TempUnit; label: string }[] = [
   { value: 'f', label: '°F Fahrenheit' },
@@ -51,7 +52,7 @@ export function WeatherPage({ prefs, update }: PageProps) {
 
   return (
     <div className="detail">
-      <DetailHeader crumb="Home screen" title="Weather location" desc="The town the weather on your home screen is for." />
+      <WidgetHeader id="weather" title="Weather" desc="The town the weather on your home screen is for. Air quality and the clock use it too." prefs={prefs} update={update} />
       <div style={{ display: 'flex', gap: 40, alignItems: 'flex-start' }}>
         <div
           style={{

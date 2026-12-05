@@ -11,6 +11,7 @@ import type { Detail } from './screens/settings/types';
 import { keepScreenOn, setSaverShowing, setTakeOverHome } from './native/tvApps';
 import { useUpdateChecks } from './native/update';
 import { usePrefs } from './state/prefs';
+import { WIDGETS_CATEGORY } from './data/settings';
 
 type Screen = 'home' | 'settings' | 'search';
 
@@ -194,7 +195,7 @@ export function App() {
   return (
     <div className="stage" style={{ transform: `translate(${x}px, ${y}px) scale(${scale})` }}>
       {screen === 'home' && (
-        <Home prefs={prefs} update={update} onOpenQuick={openQuick} onOpenSearch={openSearch} onOpenInputs={openInputs} onOpenApp={() => undefined} onEditWidgets={() => openSettings(0, { page: 'widgets' })} onOpenPage={(page, arg) => openSettings(0, { page, arg })} />
+        <Home prefs={prefs} update={update} onOpenQuick={openQuick} onOpenSearch={openSearch} onOpenInputs={openInputs} onOpenApp={() => undefined} onEditWidgets={() => openSettings(WIDGETS_CATEGORY)} onOpenPage={(page, arg) => openSettings(WIDGETS_CATEGORY, { page, arg })} />
       )}
       {screen === 'settings' && (
         <Settings
